@@ -163,9 +163,11 @@ function renderProductos(lista) {
                     </div>
 
                     <button class="btn-agregar"
-                        onclick="event.stopPropagation()">
-                        Agregar
-                    </button>
+    onclick="event.stopPropagation();
+             agregarAlCarrito(${p.id})">
+
+    Agregar
+</button>
 
                 </div>
             </div>
@@ -244,9 +246,13 @@ function verDetalle(p) {
 
                     </div>
 
-                    <button class="btn btn-dark w-100 rounded-0 py-2 mb-4">
-                        Agregar al carrito
-                    </button>
+                    <button
+    class="btn btn-dark w-100 rounded-0 py-2 mb-4"
+
+    onclick="agregarAlCarrito(${p.id})">
+
+    Agregar al carrito
+</button>
 
                     <div class="border-top pt-3">
 
@@ -278,3 +284,88 @@ function verDetalle(p) {
     // Mostrar modal
     myModal.show();
 }
+
+// =========================
+// AGREGAR PRODUCTO
+// =========================
+
+function agregarAlCarrito(idProducto){
+
+    let carrito = JSON.parse(
+        localStorage.getItem("carrito")
+    ) || [];
+
+    // Buscar producto
+    const producto = productos.find(
+        p => p.id === idProducto
+    );
+
+    if(!producto) return;
+
+    // Verificar si ya existe
+    const existe = carrito.find(
+        item => item.id === idProducto
+    );
+
+    if(existe){
+
+        existe.cantidad++;
+
+    }else{
+
+        carrito.push({
+
+            id: producto.id,
+            nombre: producto.nombre,
+            precio: producto.precio,
+            imageUrl: producto.imageUrl,
+            cantidad: 1
+        });
+    }
+
+    // Guardar
+    localStorage.setItem(
+        "carrito",
+        JSON.stringify(carrito)
+    );
+
+    actualizarContador();
+
+    alert("Producto agregado");
+}
+
+// =========================
+// CONTADOR
+// =========================
+
+function actualizarContador(){
+
+    const contador =
+        document.querySelector(
+            ".contador-carrito"
+        );
+
+    if(!contador) return;
+
+    let carrito = JSON.parse(
+        localStorage.getItem("carrito")
+    ) || [];
+
+    let total = 0;
+
+    carrito.forEach(item => {
+
+        total += item.cantidad;
+    });
+
+    contador.innerHTML = total;
+}
+
+// =========================
+// INICIAR CONTADOR
+// =========================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    actualizarContador
+);
