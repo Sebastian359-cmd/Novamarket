@@ -1,76 +1,68 @@
 <!doctype html>
 <html lang="es">
+  <head>
+    <meta charset="utf-8" />
 
-<head>
-    <meta charset="utf-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>NovaMarket | Tu minimarket online</title>
 
-    <meta name="description"
-        content="Compra productos frescos y de calidad desde la comodidad de tu hogar con NovaMarket.">
+    <meta
+      name="description"
+      content="Compra productos frescos y de calidad desde la comodidad de tu hogar con NovaMarket."
+    />
 
-    <link rel="icon" href="../img/icono.png">
+    <link rel="icon" href="../img/icono.png" />
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-</head>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
 
-<body>
-
+  <body>
     <!-- =========================
          HEADER
     ========================= -->
 
     <header>
+      <a href="index.html"
+        ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
+      /></a>
 
-        <a href="index.html"><img src="../img/logofinal1.png"
-            alt="Logo NovaMarket"
-            class="logo"></a>
+      <nav>
+        <ul class="menu-nav">
+          <li><a href="index.html">Inicio</a></li>
 
- <nav>
-    <ul class="menu-nav">
+          <li><a href="tienda.html">Tienda</a></li>
 
-        <li><a href="index.html">Inicio</a></li>
+          <li><a href="#nosotros">Nosotros</a></li>
 
-        <li><a href="tienda.html">Tienda</a></li>
+          <li><a href="tienda.html">Ofertas</a></li>
 
-        <li><a href="#nosotros">Nosotros</a></li>
+          <li><a href="#testimonios">Opiniones</a></li>
 
-        <li><a href="tienda.html">Ofertas</a></li>
+          <li><a href="#pie-pagina">Contacto</a></li>
 
-        <li><a href="#testimonios">Opiniones</a></li>
+          <!-- BOTONES -->
+          <li class="botones-auth">
+            <button class="btn-login" onclick="abrirLogin()">
+              Iniciar sesión
+            </button>
 
-        <li><a href="#pie-pagina">Contacto</a></li>
-
-        <!-- BOTONES -->
-<li class="botones-auth">
-
-    <button class="btn-login"
-        onclick="abrirLogin()">
-
-    Iniciar sesión
-
-</button>
-
-    <button class="btn-register"
-            onclick="abrirRegistro()">
-
-        Registrarse
-
-    </button>
-
-</li>
-
-    </ul>
-</nav>
-
+            <button class="btn-register" onclick="abrirRegistro()">
+              Registrarse
+            </button>
+          </li>
+        </ul>
+      </nav>
     </header>
 
     <!-- =========================
@@ -78,454 +70,331 @@
     ========================= -->
 
     <main>
+      <div class="modal" id="modalLogin">
+        <div class="modal-contenido">
+          <span class="cerrar" onclick="cerrarLogin()"> &times; </span>
 
-<div class="modal"
-     id="modalLogin">
+          <h2>Iniciar sesión</h2>
 
-    <div class="modal-contenido">
+          <input type="email" id="correoLogin" placeholder="Correo" />
 
-        <span class="cerrar"
-              onclick="cerrarLogin()">
+          <input type="password" id="passwordLogin" placeholder="Contraseña" />
 
-            &times;
+          <p id="mensaje"></p>
 
-        </span>
-        
-        
+          <button onclick="login()">Entrar</button>
+        </div>
+      </div>
 
-        <h2>Iniciar sesión</h2>
+      <div class="modal" id="modalRegistro">
+        <div class="modal-contenido">
+          <span class="cerrar" onclick="cerrarRegistro()"> &times; </span>
 
-        <input type="email"
-               id="correoLogin"
-               placeholder="Correo">
+          <h2>Crear cuenta</h2>
 
-        <input type="password"
-               id="passwordLogin"
-               placeholder="Contraseña">
-    
-               <p id="mensaje"></p>
+          <input type="text" id="nombreRegistro" placeholder="Nombre" />
 
-        <button onclick="login()">
-            Entrar
-        </button>
+          <input type="email" id="correoRegistro" placeholder="Correo" />
 
-    </div>
+          <input
+            type="password"
+            id="passwordRegistro"
+            placeholder="Contraseña"
+          />
 
-</div>
+          <p id="mensajeRegistro"></p>
 
-<div class="modal"
-     id="modalRegistro">
+          <button onclick="registrar()">Registrarse</button>
+        </div>
+      </div>
 
-    <div class="modal-contenido">
-
-        <span class="cerrar"
-              onclick="cerrarRegistro()">
-
-            &times;
-
-        </span>
-
-        <h2>Crear cuenta</h2>
-
-        <input type="text"
-               id="nombreRegistro"
-               placeholder="Nombre">
-
-        <input type="email"
-               id="correoRegistro"
-               placeholder="Correo">
-
-        <input type="password"
-               id="passwordRegistro"
-               placeholder="Contraseña">
-
-        <p id="mensajeRegistro"></p>
-
-        <button onclick="registrar()">
-            Registrarse
-        </button>
-
-    </div>
-
-</div>
-
-        <!-- =========================
+      <!-- =========================
              HERO
         ========================= -->
 
-        <section class="portada">
+      <section class="portada">
+        <!-- CARRUSEL -->
 
-            <!-- CARRUSEL -->
-
-            <div id="carouselNovaMarket"
-                class="carousel slide carousel-fade"
-                data-bs-ride="carousel"
-                data-bs-interval="3500">
-
-                <div class="carousel-inner">
-
-                    <div class="carousel-item active">
-                        <img src="../img/minimarket.jpg"
-                            class="d-block w-100"
-                            alt="Minimarket NovaMarket">
-                    </div>
-
-                    <div class="carousel-item">
-                        <img src="../img/minimarket2.jpg"
-                            class="d-block w-100"
-                            alt="Productos NovaMarket">
-                    </div>
-
-                    <div class="carousel-item">
-                        <img src="../img/minimarket3.jpg"
-                            class="d-block w-100"
-                            alt="Compras online NovaMarket">
-                    </div>
-
-                </div>
-
-                <!-- BOTONES -->
-
-                <button class="carousel-control-prev"
-                    type="button"
-                    data-bs-target="#carouselNovaMarket"
-                    data-bs-slide="prev">
-
-                    <span class="carousel-control-prev-icon"></span>
-
-                </button>
-
-                <button class="carousel-control-next"
-                    type="button"
-                    data-bs-target="#carouselNovaMarket"
-                    data-bs-slide="next">
-
-                    <span class="carousel-control-next-icon"></span>
-
-                </button>
-
+        <div
+          id="carouselNovaMarket"
+          class="carousel slide carousel-fade"
+          data-bs-ride="carousel"
+          data-bs-interval="3500"
+        >
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img
+                src="../img/minimarket.jpg"
+                class="d-block w-100"
+                alt="Minimarket NovaMarket"
+              />
             </div>
 
-            <!-- CONTENIDO HERO -->
-
-            <div class="contenido-portada">
-
-                <h1>Bienvenido a NovaMarket</h1>
-
-                <p>
-                    Compra productos frescos, rápidos y seguros
-                    desde la comodidad de tu hogar.
-                </p>
-
-                <a href="tienda.html"
-                    class="btn-principal">
-
-                    Explorar Tienda
-
-                </a>
-
+            <div class="carousel-item">
+              <img
+                src="../img/minimarket2.jpg"
+                class="d-block w-100"
+                alt="Productos NovaMarket"
+              />
             </div>
 
-        </section>
+            <div class="carousel-item">
+              <img
+                src="../img/minimarket3.jpg"
+                class="d-block w-100"
+                alt="Compras online NovaMarket"
+              />
+            </div>
+          </div>
 
-        <!-- =========================
+          <!-- BOTONES -->
+
+          <button
+            class="carousel-control-prev"
+            type="button"
+            data-bs-target="#carouselNovaMarket"
+            data-bs-slide="prev"
+          >
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+
+          <button
+            class="carousel-control-next"
+            type="button"
+            data-bs-target="#carouselNovaMarket"
+            data-bs-slide="next"
+          >
+            <span class="carousel-control-next-icon"></span>
+          </button>
+        </div>
+
+        <!-- CONTENIDO HERO -->
+
+        <div class="contenido-portada">
+          <h1>Bienvenido a NovaMarket</h1>
+
+          <p>
+            Compra productos frescos, rápidos y seguros desde la comodidad de tu
+            hogar.
+          </p>
+
+          <a href="tienda.html" class="btn-principal"> Explorar Tienda </a>
+        </div>
+      </section>
+
+      <!-- =========================
              SOBRE NOSOTROS
         ========================= -->
 
-        <section class="mitaa" id="nosotros">
+      <section class="mitaa" id="nosotros">
+        <h2 class="titulo-seccion">Sobre NovaMarket</h2>
 
-            <h2 class="titulo-seccion">
-                Sobre NovaMarket
-            </h2>
+        <div class="mita">
+          <!-- IMAGEN -->
 
-            <div class="mita">
+          <div class="imagenes">
+            <img
+              src="../img/mimimarket-plan-de-ventas.jpg"
+              alt="NovaMarket equipo"
+              loading="lazy"
+            />
+          </div>
 
-                <!-- IMAGEN -->
+          <!-- TEXTO -->
 
-                <div class="imagenes">
+          <div class="texto-nosotros">
+            <h2>¿Quiénes somos?</h2>
 
-                    <img src="../img/mimimarket-plan-de-ventas.jpg"
-                        alt="NovaMarket equipo"
-                        loading="lazy">
+            <p>
+              NovaMarket es un minimarket online diseñado para brindar una
+              experiencia de compra rápida, moderna y segura.
+            </p>
 
-                </div>
+            <p>
+              Nuestro objetivo es ofrecer productos frescos, precios accesibles
+              y entregas rápidas para mejorar la comodidad de nuestros clientes.
+            </p>
 
-                <!-- TEXTO -->
+            <p>
+              Trabajamos constantemente para innovar la experiencia de compra
+              digital en Perú.
+            </p>
 
-                <div class="texto-nosotros">
+            <a href="#pie-pagina" class="btn-principal"> Conoce más </a>
+          </div>
+        </div>
+      </section>
 
-                    <h2>¿Quiénes somos?</h2>
-
-                    <p>
-                        NovaMarket es un minimarket online diseñado para
-                        brindar una experiencia de compra rápida,
-                        moderna y segura.
-                    </p>
-
-                    <p>
-                        Nuestro objetivo es ofrecer productos frescos,
-                        precios accesibles y entregas rápidas para
-                        mejorar la comodidad de nuestros clientes.
-                    </p>
-
-                    <p>
-                        Trabajamos constantemente para innovar
-                        la experiencia de compra digital en Perú.
-                    </p>
-
-                    <a href="#pie-pagina"
-                        class="btn-principal">
-
-                        Conoce más
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- =========================
+      <!-- =========================
              PRODUCTOS
         ========================= -->
 
-        <section class="zona-productos" id="productos">
+      <section class="zona-productos" id="productos">
+        <h2 class="titulo-seccion1">Ofertas Destacadas</h2>
 
-            <h2 class="titulo-seccion1">
-                Ofertas Destacadas
-            </h2>
+        <p class="subtitulo">
+          Aprovecha nuestras promociones y productos más vendidos.
+        </p>
 
-            <p class="subtitulo">
-                Aprovecha nuestras promociones y productos más vendidos.
-            </p>
+        <div class="productos">
+          <!-- PRODUCTO 1 -->
 
-            <div class="productos">
+          <article class="producto">
+            <img
+              src="../img/producto1.jpg"
+              alt="Pack de frutas"
+              loading="lazy"
+            />
 
-                <!-- PRODUCTO 1 -->
+            <div class="contenido">
+              <span class="badge-categoria"> Frescos </span>
 
-                <article class="producto">
+              <h3>Pack de Frutas y Verduras</h3>
 
-                    <img src="../img/producto1.jpg"
-                        alt="Pack de frutas"
-                        loading="lazy">
+              <p>
+                Productos frescos y seleccionados cuidadosamente para tu hogar.
+              </p>
 
-                    <div class="contenido">
+              <div class="producto-footer">
+                <span class="precio"> S/ 10.50 </span>
 
-                        <span class="badge-categoria">
-                            Frescos
-                        </span>
-
-                        <h3>
-                            Pack de Frutas y Verduras
-                        </h3>
-
-                        <p>
-                            Productos frescos y seleccionados
-                            cuidadosamente para tu hogar.
-                        </p>
-
-                        <div class="producto-footer">
-
-                            <span class="precio">
-                                S/ 10.50
-                            </span>
-
-                            <button class="btn-agregar">
-                                Agregar
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <!-- PRODUCTO 2 -->
-
-                <article class="producto">
-
-                    <img src="../img/producto2.jpg"
-                        alt="Canasta básica"
-                        loading="lazy">
-
-                    <div class="contenido">
-
-                        <span class="badge-categoria">
-                            Hogar
-                        </span>
-
-                        <h3>
-                            Canasta Básica Familiar
-                        </h3>
-
-                        <p>
-                            Todo lo esencial para tu hogar
-                            en un solo paquete.
-                        </p>
-
-                        <div class="producto-footer">
-
-                            <span class="precio">
-                                S/ 70.00
-                            </span>
-
-                            <button class="btn-agregar">
-                                Agregar
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-                <!-- PRODUCTO 3 -->
-
-                <article class="producto">
-
-                    <img src="../img/producto3.jpg"
-                        alt="Productos orgánicos"
-                        loading="lazy">
-
-                    <div class="contenido">
-
-                        <span class="badge-categoria">
-                            Orgánico
-                        </span>
-
-                        <h3>
-                            Pack de Productos Orgánicos
-                        </h3>
-
-                        <p>
-                            Alimentos saludables y certificados
-                            para una mejor alimentación.
-                        </p>
-
-                        <div class="producto-footer">
-
-                            <span class="precio">
-                                S/ 40.00
-                            </span>
-
-                            <button class="btn-agregar">
-                                Agregar
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
+                <button class="btn-agregar">Agregar</button>
+              </div>
             </div>
+          </article>
 
-        </section>
+          <!-- PRODUCTO 2 -->
 
-        <!-- =========================
+          <article class="producto">
+            <img
+              src="../img/producto2.jpg"
+              alt="Canasta básica"
+              loading="lazy"
+            />
+
+            <div class="contenido">
+              <span class="badge-categoria"> Hogar </span>
+
+              <h3>Canasta Básica Familiar</h3>
+
+              <p>Todo lo esencial para tu hogar en un solo paquete.</p>
+
+              <div class="producto-footer">
+                <span class="precio"> S/ 70.00 </span>
+
+                <button class="btn-agregar">Agregar</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRODUCTO 3 -->
+
+          <article class="producto">
+            <img
+              src="../img/producto3.jpg"
+              alt="Productos orgánicos"
+              loading="lazy"
+            />
+
+            <div class="contenido">
+              <span class="badge-categoria"> Orgánico </span>
+
+              <h3>Pack de Productos Orgánicos</h3>
+
+              <p>
+                Alimentos saludables y certificados para una mejor alimentación.
+              </p>
+
+              <div class="producto-footer">
+                <span class="precio"> S/ 40.00 </span>
+
+                <button class="btn-agregar">Agregar</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================
              VIDEO
         ========================= -->
 
-        <section class="video">
+      <section class="video">
+        <h2 class="titulo-seccion">Conoce NovaMarket</h2>
 
-            <h2 class="titulo-seccion">
-                Conoce NovaMarket
-            </h2>
+        <p class="subtitulo1">
+          Descubre cómo trabajamos para brindarte la mejor experiencia online.
+        </p>
 
-            <p class="subtitulo1">
-                Descubre cómo trabajamos para brindarte
-                la mejor experiencia online.
-            </p>
+        <video controls>
+          <source src="../video/videoplayback.mp4" type="video/mp4" />
 
-            <video controls>
+          Tu navegador no soporta videos.
+        </video>
+      </section>
 
-                <source src="../video/videoplayback.mp4"
-                    type="video/mp4">
-
-                Tu navegador no soporta videos.
-
-            </video>
-
-        </section>
-
-        <!-- =========================
+      <!-- =========================
              TESTIMONIOS
         ========================= -->
 
-        <section class="testimonios" id="testimonios">
+      <section class="testimonios" id="testimonios">
+        <h2 class="titulo-seccion1">Opiniones de Nuestros Clientes</h2>
 
-            <h2 class="titulo-seccion1">
-                Opiniones de Nuestros Clientes
-            </h2>
+        <p class="subtitulo">
+          Lo que nuestros clientes dicen sobre NovaMarket.
+        </p>
 
-            <p class="subtitulo">
-                Lo que nuestros clientes dicen sobre NovaMarket.
+        <div class="contenedor-testimonios">
+          <!-- TESTIMONIO 1 -->
+
+          <article class="card-testimonio">
+            <img
+              src="../img/persona3.webp"
+              alt="Familia cliente"
+              loading="lazy"
+            />
+
+            <p>
+              "Excelente calidad en productos y entregas rápidas. Muy
+              recomendado."
             </p>
 
-            <div class="contenedor-testimonios">
+            <h3>- Familia Ramírez</h3>
+          </article>
 
-                <!-- TESTIMONIO 1 -->
+          <!-- TESTIMONIO 2 -->
 
-                <article class="card-testimonio">
+          <article class="card-testimonio">
+            <img
+              src="../img/persona1.avif"
+              alt="Cliente satisfecho"
+              loading="lazy"
+            />
 
-                    <img src="../img/persona3.webp"
-                        alt="Familia cliente"
-                        loading="lazy">
+            <p>
+              "Me ahorra muchísimo tiempo y siempre encuentro lo que necesito."
+            </p>
 
-                    <p>
-                        "Excelente calidad en productos y
-                        entregas rápidas. Muy recomendado."
-                    </p>
+            <h3>- Diego Torres</h3>
+          </article>
 
-                    <h3>
-                        - Familia Ramírez
-                    </h3>
+          <!-- TESTIMONIO 3 -->
 
-                </article>
+          <article class="card-testimonio">
+            <img
+              src="../img/persona2.avif"
+              alt="Cliente feliz"
+              loading="lazy"
+            />
 
-                <!-- TESTIMONIO 2 -->
+            <p>
+              "Muy buena atención y productos saludables a precios accesibles."
+            </p>
 
-                <article class="card-testimonio">
-
-                    <img src="../img/persona1.avif"
-                        alt="Cliente satisfecho"
-                        loading="lazy">
-
-                    <p>
-                        "Me ahorra muchísimo tiempo y
-                        siempre encuentro lo que necesito."
-                    </p>
-
-                    <h3>
-                        - Diego Torres
-                    </h3>
-
-                </article>
-
-                <!-- TESTIMONIO 3 -->
-
-                <article class="card-testimonio">
-
-                    <img src="../img/persona2.avif"
-                        alt="Cliente feliz"
-                        loading="lazy">
-
-                    <p>
-                        "Muy buena atención y productos
-                        saludables a precios accesibles."
-                    </p>
-
-                    <h3>
-                        - Rosa Mendoza
-                    </h3>
-
-                </article>
-
-            </div>
-
-        </section>
-
+            <h3>- Rosa Mendoza</h3>
+          </article>
+        </div>
+      </section>
     </main>
 
     <!-- =========================
@@ -533,209 +402,133 @@
     ========================= -->
 
     <footer class="footer" id="pie-pagina">
+      <div class="footer-contenido">
+        <!-- LOGO -->
 
-        <div class="footer-contenido">
+        <div class="footer-col">
+          <img src="../img/logofinal1.png" alt="NovaMarket" width="250" />
 
-            <!-- LOGO -->
+          <p>
+            Tu minimarket online de confianza. Calidad y frescura garantizada.
+          </p>
 
-            <div class="footer-col">
+          <div class="redes">
+            <a href="https://www.instagram.com/" target="_blank">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
 
-                <img src="../img/logofinal1.png"
-                    alt="NovaMarket"
-                    width="250">
+            <a href="https://www.facebook.com/" target="_blank">
+              <i class="fa-brands fa-facebook"></i>
+            </a>
 
-                <p>
-                    Tu minimarket online de confianza.
-                    Calidad y frescura garantizada.
-                </p>
+            <a href="https://www.twitter.com/" target="_blank">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
 
-                <div class="redes">
-
-                    <a href="https://www.instagram.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-instagram"></i>
-
-                    </a>
-
-                    <a href="https://www.facebook.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-facebook"></i>
-
-                    </a>
-
-                    <a href="https://www.twitter.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-x-twitter"></i>
-
-                    </a>
-
-                    <a href="https://www.linkedin.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-linkedin"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- TIENDAS -->
-
-            <div class="footer-col">
-
-                <h3>Tiendas Asociadas</h3>
-
-                <div class="aliados">
-
-                    <a href="https://www.tambo.pe/"
-                        target="_blank">
-
-                        <img src="../img/tambo.jpg"
-                            alt="Tambo"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://customerstagingperu.oxxodomicilios.com/"
-                        target="_blank">
-
-                        <img src="../img/oxxo.jpg"
-                            alt="Oxxo"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://www.tiendasmass.com.pe/"
-                        target="_blank">
-
-                        <img src="../img/mass.jpg"
-                            alt="Mass"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://www.tiendas3a.pe/"
-                        target="_blank">
-
-                        <img src="../img/aaa.jpg"
-                            alt="3A"
-                            class="logo-tienda">
-
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- CONTACTO -->
-
-            <div class="footer-col">
-
-                <h3>Contacto</h3>
-
-                <p>equipo@novamarket.com</p>
-
-                <p>+51 999 888 777</p>
-
-                <p>Lima, Perú</p>
-
-            </div>
-
-            <!-- UTP -->
-
-            <div class="footer-col">
-
-                <img src="../img/Utplogonuevo.svg.png"
-                    alt="UTP"
-                    width="250">
-
-            </div>
-
+            <a href="https://www.linkedin.com/" target="_blank">
+              <i class="fa-brands fa-linkedin"></i>
+            </a>
+          </div>
         </div>
 
-        <hr>
+        <!-- TIENDAS -->
 
-        <p class="copyright">
-            © 2026 NovaMarket | Todos los derechos reservados.
-        </p>
+        <div class="footer-col">
+          <h3>Tiendas Asociadas</h3>
 
+          <div class="aliados">
+            <a href="https://www.tambo.pe/" target="_blank">
+              <img src="../img/tambo.jpg" alt="Tambo" class="logo-tienda" />
+            </a>
+
+            <a
+              href="https://customerstagingperu.oxxodomicilios.com/"
+              target="_blank"
+            >
+              <img src="../img/oxxo.jpg" alt="Oxxo" class="logo-tienda" />
+            </a>
+
+            <a href="https://www.tiendasmass.com.pe/" target="_blank">
+              <img src="../img/mass.jpg" alt="Mass" class="logo-tienda" />
+            </a>
+
+            <a href="https://www.tiendas3a.pe/" target="_blank">
+              <img src="../img/aaa.jpg" alt="3A" class="logo-tienda" />
+            </a>
+          </div>
+        </div>
+
+        <!-- CONTACTO -->
+
+        <div class="footer-col">
+          <h3>Contacto</h3>
+
+          <p>equipo@novamarket.com</p>
+
+          <p>+51 999 888 777</p>
+
+          <p>Lima, Perú</p>
+        </div>
+
+        <!-- UTP -->
+
+        <div class="footer-col">
+          <img src="../img/Utplogonuevo.svg.png" alt="UTP" width="250" />
+        </div>
+      </div>
+
+      <hr />
+
+      <p class="copyright">
+        © 2026 NovaMarket | Todos los derechos reservados.
+      </p>
     </footer>
 
     <!-- =========================
          MODAL
     ========================= -->
 
-    <div class="modal fade"
-        id="productModal"
-        tabindex="-1"
-        aria-hidden="true">
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0">
+          <!-- HEADER -->
 
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-header bg-success text-white">
+            <div class="d-flex align-items-center">
+              <img
+                src="../img/logofinal1.png"
+                alt="Logo"
+                height="35"
+                class="me-2"
+              />
 
-            <div class="modal-content border-0">
-
-                <!-- HEADER -->
-
-                <div class="modal-header bg-success text-white">
-
-                    <div class="d-flex align-items-center">
-
-                        <img src="../img/logofinal1.png"
-                            alt="Logo"
-                            height="35"
-                            class="me-2">
-
-                        <span>
-                            NovaMarket
-                        </span>
-
-                    </div>
-
-                    <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal">
-
-                    </button>
-
-                </div>
-
-                <!-- BODY -->
-
-                <div class="modal-body p-0"
-                    id="modal-content-body">
-
-                </div>
-
-                <!-- FOOTER -->
-
-                <div class="modal-footer bg-success text-white border-0">
-
-                    <div>
-
-                        <p class="mb-0 fw-bold">
-                            NovaMarket
-                        </p>
-
-                        <small>
-                            Calidad y frescura garantizada.
-                        </small>
-
-                    </div>
-
-                    <img src="../img/Utplogonuevo.svg.png"
-                        alt="UTP"
-                        height="35">
-
-                </div>
-
+              <span> NovaMarket </span>
             </div>
 
-        </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
 
+          <!-- BODY -->
+
+          <div class="modal-body p-0" id="modal-content-body"></div>
+
+          <!-- FOOTER -->
+
+          <div class="modal-footer bg-success text-white border-0">
+            <div>
+              <p class="mb-0 fw-bold">NovaMarket</p>
+
+              <small> Calidad y frescura garantizada. </small>
+            </div>
+
+            <img src="../img/Utplogonuevo.svg.png" alt="UTP" height="35" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- =========================
@@ -746,7 +539,5 @@
     <script src="login.js"></script>
     <script src="productos.js"></script>
     <script src="js/carrito.js"></script>
-
-</body>
-
+  </body>
 </html>

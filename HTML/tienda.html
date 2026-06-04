@@ -1,92 +1,71 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
 
-<head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>NovaMarket | Productos</title>
 
-    <meta name="description"
-        content="Explora todos los productos disponibles en NovaMarket.">
+    <meta
+      name="description"
+      content="Explora todos los productos disponibles en NovaMarket."
+    />
 
-    <link rel="icon"
-        href="../img/icono2.png">
+    <link rel="icon" href="../img/icono2.png" />
 
-    <link rel="stylesheet"
-        href="products.css">
+    <link rel="stylesheet" href="products.css" />
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
 
-</head>
-
-<body>
-
+  <body>
     <!-- =========================
          HEADER
     ========================= -->
 
     <header>
+      <a href="index.html"
+        ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
+      /></a>
 
-        <a href="index.html"><img src="../img/logofinal1.png"
-            alt="Logo NovaMarket"
-            class="logo"></a>
+      <nav>
+        <ul>
+          <li>
+            <a href="index.html"> Inicio </a>
+          </li>
 
-        <nav>
+          <li>
+            <a href="tienda.html"> Tienda </a>
+          </li>
 
-            <ul>
+          <li>
+            <a href="#nosotros"> Nosotros </a>
+          </li>
 
-                <li>
-                    <a href="index.html">
-                        Inicio
-                    </a>
-                </li>
+          <li>
+            <a href="#footer"> Contacto </a>
+          </li>
 
-                <li>
-                    <a href="tienda.html">
-                        Tienda
-                    </a>
-                </li>
+          <li>
+            <a href="carrito.html">
+              <button class="boton-carrito">
+                <i class="fa-solid fa-cart-shopping"></i>
 
-                <li>
-                    <a href="#nosotros">
-                        Nosotros
-                    </a>
-                </li>
-
-                <li>
-                    <a href="#footer">
-                        Contacto
-                    </a>
-                </li>
-
-                <li>
-                    <a href="carrito.html">
-                        <button  class="boton-carrito">
-
-                        <i class="fa-solid fa-cart-shopping"></i>
-
-                        <span class="contador-carrito">
-                            0
-                        </span>
-
-                    </button>
-                    </a>
-                    
-
-                </li>
-
-            </ul>
-
-        </nav>
-
+                <span class="contador-carrito"> 0 </span>
+              </button>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </header>
 
     <!-- =========================
@@ -94,555 +73,378 @@
     ========================= -->
 
     <section class="portada2">
+      <div
+        id="carouselNova"
+        class="carousel slide carousel-fade"
+        data-bs-ride="carousel"
+        data-bs-interval="3500"
+      >
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img
+              src="../img/dulces.jpg"
+              class="d-block w-100"
+              alt="Dulces"
+              height="550px"
+            />
+          </div>
 
-        <div id="carouselNova"
-            class="carousel slide carousel-fade"
-            data-bs-ride="carousel"
-            data-bs-interval="3500">
+          <div class="carousel-item">
+            <img
+              src="../img/frutas-verduras.jpg"
+              class="d-block w-100"
+              alt="Frutas y verduras"
+              height="550px"
+            />
+          </div>
 
-            <div class="carousel-inner">
+          <div class="carousel-item">
+            <img
+              src="../img/bebidas.jpg"
+              class="d-block w-100"
+              alt="Bebidas"
+              height="550px"
+            />
+          </div>
 
-                <div class="carousel-item active">
+          <div class="carousel-item">
+            <img
+              src="../img/snacks.jpg"
+              class="d-block w-100"
+              alt="Snacks"
+              height="550px"
+            />
+          </div>
 
-                    <img src="../img/dulces.jpg"
-                        class="d-block w-100"
-                        alt="Dulces">
+          <div class="carousel-item">
+            <img
+              src="../img/limpieza.jpg"
+              class="d-block w-100"
+              alt="Productos de limpieza"
+              height="550px"
+            />
+          </div>
 
-                </div>
-
-                <div class="carousel-item">
-
-                    <img src="../img/frutas-verduras.jpg"
-                        class="d-block w-100"
-                        alt="Frutas y verduras">
-
-                </div>
-
-                <div class="carousel-item">
-
-                    <img src="../img/bebidas.jpg"
-                        class="d-block w-100"
-                        alt="Bebidas">
-
-                </div>
-
-                <div class="carousel-item">
-
-                    <img src="../img/snacks.jpg"
-                        class="d-block w-100"
-                        alt="Snacks">
-
-                </div>
-
-                <div class="carousel-item">
-
-                    <img src="../img/limpieza.jpg"
-                        class="d-block w-100"
-                        alt="Productos de limpieza">
-
-                </div>
-
-                <div class="carousel-item">
-
-                    <img src="../img/bebidas-alcoholicas.jpg"
-                        class="d-block w-100"
-                        alt="Bebidas alcohólicas">
-
-                </div>
-
-            </div>
-
-            <!-- BOTONES -->
-
-            <button class="carousel-control-prev"
-                type="button"
-                data-bs-target="#carouselNova"
-                data-bs-slide="prev">
-
-                <span class="carousel-control-prev-icon"></span>
-
-            </button>
-
-            <button class="carousel-control-next"
-                type="button"
-                data-bs-target="#carouselNova"
-                data-bs-slide="next">
-
-                <span class="carousel-control-next-icon"></span>
-
-            </button>
-
+          <div class="carousel-item">
+            <img
+              src="../img/bebidas-alcoholicas.jpg"
+              class="d-block w-100"
+              alt="Bebidas alcohólicas"
+              height="550px"
+            />
+          </div>
         </div>
 
-        <!-- CONTENIDO -->
+        <!-- BOTONES -->
 
+        <button
+          class="carousel-control-prev"
+          type="button"
+          data-bs-target="#carouselNova"
+          data-bs-slide="prev"
+        >
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+
+        <button
+          class="carousel-control-next"
+          type="button"
+          data-bs-target="#carouselNova"
+          data-bs-slide="next"
+        >
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+
+      <!-- CONTENIDO -->
+
+      <center>
         <div class="contenido-portada2">
+          <h1>Nuestros Productos</h1>
 
-            <h1>
-                Nuestros Productos
-            </h1>
-
-            <p>
-                Encuentra productos frescos, snacks, bebidas,
-                limpieza y mucho más.
-            </p>
-
+          <p>
+            Encuentra productos frescos, snacks, bebidas, limpieza y mucho más.
+          </p>
         </div>
-
+      </center>
     </section>
 
-    <!-- =========================
-         MAIN
-    ========================= -->
-
     <main class="layout-tienda">
+      <aside class="sidebar-filtros">
+        <div class="filtro-grupo">
+          <h3>Filtros</h3>
+        </div>
 
-        <!-- =========================
-             SIDEBAR FILTROS
-        ========================= -->
+        <!-- CATEGORÍAS -->
 
-        <aside class="sidebar-filtros">
+        <div class="filtro-grupo">
+          <h4>Categorías</h4>
 
-            <div class="filtro-grupo">
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="todos" />
 
-                <h3>
-                    Filtros
-                </h3>
+            Todos los productos
+          </label>
 
-            </div>
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="dulces" />
 
-            <!-- CATEGORÍAS -->
+            Dulces
+          </label>
 
-            <div class="filtro-grupo">
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="frutas" />
 
-                <h4>
-                    Categorías
-                </h4>
+            Frutas y Verduras
+          </label>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="todos">
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="bebidas" />
 
-                    Todos los productos
-                </label>
+            Bebidas
+          </label>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="dulces">
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="snacks" />
 
-                    Dulces
-                </label>
+            Snacks
+          </label>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="frutas">
+          <label>
+            <input
+              type="checkbox"
+              class="categoria"
+              data-categoria="limpieza"
+            />
 
-                    Frutas y Verduras
-                </label>
+            Limpieza
+          </label>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="bebidas">
+          <label>
+            <input type="checkbox" class="categoria" data-categoria="alcohol" />
 
-                    Bebidas
-                </label>
+            Bebidas Alcohólicas
+          </label>
+        </div>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="snacks">
+        <!-- MARCAS -->
 
-                    Snacks
-                </label>
+        <div class="filtro-grupo">
+          <h4>Marcas</h4>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="limpieza">
+          <div class="contenedor-marcas">
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    Limpieza
-                </label>
+              D'Onofrio
+            </label>
 
-                <label>
-                    <input type="checkbox"
-                        class="categoria"
-                        data-categoria="alcohol">
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    Bebidas Alcohólicas
-                </label>
+              Coca-Cola
+            </label>
 
-            </div>
+            <label>
+              <input type="checkbox" class="marca" />
 
-            <!-- MARCAS -->
+              Lay's
+            </label>
 
-            <div class="filtro-grupo">
+            <label>
+              <input type="checkbox" class="marca" />
 
-                <h4>
-                    Marcas
-                </h4>
+              Clorox
+            </label>
 
-                <div class="contenedor-marcas">
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
+              Pilsen Callao
+            </label>
 
-                        D'Onofrio
-                    </label>
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
+              Johnnie Walker
+            </label>
 
-                        Coca-Cola
-                    </label>
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
+              Ambrosoli
+            </label>
 
-                        Lay's
-                    </label>
+            <label>
+              <input type="checkbox" class="marca" />
 
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
+              Volt
+            </label>
+          </div>
+        </div>
+      </aside>
 
-                        Clorox
-                    </label>
-
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
-
-                        Pilsen Callao
-                    </label>
-
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
-
-                        Johnnie Walker
-                    </label>
-
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
-
-                        Ambrosoli
-                    </label>
-
-                    <label>
-                        <input type="checkbox"
-                            class="marca">
-
-                        Volt
-                    </label>
-
-                </div>
-
-            </div>
-
-        </aside>
-
-        <!-- =========================
+      <!-- =========================
              CONTENIDO TIENDA
         ========================= -->
 
-        <section class="contenido-tienda">
+      <section class="contenido-tienda">
+        <!-- BARRA SUPERIOR -->
 
-            <!-- BARRA SUPERIOR -->
+        <div class="barra-herramientas">
+          <!-- BUSCADOR -->
 
-            <div class="barra-herramientas">
+          <div class="barra-busqueda">
+            <input type="text" placeholder="Buscar productos..." id="buscar" />
+          </div>
+        </div>
 
-                <!-- BUSCADOR -->
+        <!-- INFO PRODUCTOS -->
 
-                <div class="barra-busqueda">
+        <div class="info-productos">
+          <p>Mostrando productos disponibles</p>
+        </div>
 
-                    <input type="text"
-                        placeholder="Buscar productos..."
-                        id="buscar">
+        <!-- GRID PRODUCTOS -->
 
-                </div>
-
-                <!-- ORDENAR -->
-
-                <div class="ordenar">
-
-                    <select>
-
-                        <option>
-                            Más vendidos
-                        </option>
-
-                        <option>
-                            Menor precio
-                        </option>
-
-                        <option>
-                            Mayor precio
-                        </option>
-
-                        <option>
-                            Más recientes
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-            <!-- INFO PRODUCTOS -->
-
-            <div class="info-productos">
-
-                <p>
-                    Mostrando productos disponibles
-                </p>
-
-            </div>
-
-            <!-- GRID PRODUCTOS -->
-
-            <div id="productosContainer"
-                class="contenedor-productos">
-
-            </div>
-
-        </section>
-
+        <div id="productosContainer" class="contenedor-productos"></div>
+      </section>
     </main>
 
     <!-- =========================
          FOOTER
     ========================= -->
 
-    <footer class="footer"
-        id="footer">
+    <footer class="footer" id="footer">
+      <div class="footer-contenido">
+        <!-- LOGO -->
 
-        <div class="footer-contenido">
+        <div class="footer-col">
+          <img src="../img/logofinal1.png" alt="NovaMarket" width="250" />
 
-            <!-- LOGO -->
+          <p>
+            Tu minimarket online de confianza. Calidad y frescura garantizada.
+          </p>
 
-            <div class="footer-col">
+          <div class="redes">
+            <a href="https://www.instagram.com/" target="_blank">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
 
-                <img src="../img/logofinal1.png"
-                    alt="NovaMarket"
-                    width="250">
+            <a href="https://www.facebook.com/" target="_blank">
+              <i class="fa-brands fa-facebook"></i>
+            </a>
 
-                <p>
-                    Tu minimarket online de confianza.
-                    Calidad y frescura garantizada.
-                </p>
+            <a href="https://www.twitter.com/" target="_blank">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
 
-                <div class="redes">
-
-                    <a href="https://www.instagram.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-instagram"></i>
-
-                    </a>
-
-                    <a href="https://www.facebook.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-facebook"></i>
-
-                    </a>
-
-                    <a href="https://www.twitter.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-x-twitter"></i>
-
-                    </a>
-
-                    <a href="https://www.linkedin.com/"
-                        target="_blank">
-
-                        <i class="fa-brands fa-linkedin"></i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- TIENDAS -->
-
-            <div class="footer-col">
-
-                <h3>
-                    Tiendas Asociadas
-                </h3>
-
-                <div class="aliados">
-
-                    <a href="https://www.tambo.pe/"
-                        target="_blank">
-
-                        <img src="../img/tambo.jpg"
-                            alt="Tambo"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://customerstagingperu.oxxodomicilios.com/"
-                        target="_blank">
-
-                        <img src="../img/oxxo.jpg"
-                            alt="Oxxo"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://www.tiendasmass.com.pe/"
-                        target="_blank">
-
-                        <img src="../img/mass.jpg"
-                            alt="Mass"
-                            class="logo-tienda">
-
-                    </a>
-
-                    <a href="https://www.tiendas3a.pe/"
-                        target="_blank">
-
-                        <img src="../img/aaa.jpg"
-                            alt="3A"
-                            class="logo-tienda">
-
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- CONTACTO -->
-
-            <div class="footer-col">
-
-                <h3>
-                    Contacto
-                </h3>
-
-                <p>
-                    equipo@novamarket.com
-                </p>
-
-                <p>
-                    +51 999 888 777
-                </p>
-
-                <p>
-                    Lima, Perú
-                </p>
-
-            </div>
-
-            <!-- UTP -->
-
-            <div class="footer-col">
-
-                <img src="../img/Utplogonuevo.svg.png"
-                    alt="UTP"
-                    width="250">
-
-            </div>
-
+            <a href="https://www.linkedin.com/" target="_blank">
+              <i class="fa-brands fa-linkedin"></i>
+            </a>
+          </div>
         </div>
 
-        <hr>
+        <!-- TIENDAS -->
 
-        <p class="copyright">
+        <div class="footer-col">
+          <h3>Tiendas Asociadas</h3>
 
-            © 2026 NovaMarket.
-            Todos los derechos reservados.
+          <div class="aliados">
+            <a href="https://www.tambo.pe/" target="_blank">
+              <img src="../img/tambo.jpg" alt="Tambo" class="logo-tienda" />
+            </a>
 
-        </p>
+            <a
+              href="https://customerstagingperu.oxxodomicilios.com/"
+              target="_blank"
+            >
+              <img src="../img/oxxo.jpg" alt="Oxxo" class="logo-tienda" />
+            </a>
 
+            <a href="https://www.tiendasmass.com.pe/" target="_blank">
+              <img src="../img/mass.jpg" alt="Mass" class="logo-tienda" />
+            </a>
+
+            <a href="https://www.tiendas3a.pe/" target="_blank">
+              <img src="../img/aaa.jpg" alt="3A" class="logo-tienda" />
+            </a>
+          </div>
+        </div>
+
+        <!-- CONTACTO -->
+
+        <div class="footer-col">
+          <h3>Contacto</h3>
+
+          <p>equipo@novamarket.com</p>
+
+          <p>+51 999 888 777</p>
+
+          <p>Lima, Perú</p>
+        </div>
+
+        <!-- UTP -->
+
+        <div class="footer-col">
+          <img src="../img/Utplogonuevo.svg.png" alt="UTP" width="250" />
+        </div>
+      </div>
+
+      <hr />
+
+      <p class="copyright">© 2026 NovaMarket. Todos los derechos reservados.</p>
     </footer>
 
     <!-- =========================
          MODAL PRODUCTO
     ========================= -->
 
-    <div class="modal fade"
-        id="productModal"
-        tabindex="-1"
-        aria-hidden="true">
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0">
+          <!-- HEADER -->
 
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-header bg-success text-white py-2 px-4">
+            <div class="d-flex align-items-center">
+              <img
+                src="../img/logofinal1.png"
+                alt="Logo"
+                height="30"
+                class="me-2"
+              />
 
-            <div class="modal-content border-0">
-
-                <!-- HEADER -->
-
-                <div class="modal-header bg-success text-white py-2 px-4">
-
-                    <div class="d-flex align-items-center">
-
-                        <img src="../img/logofinal1.png"
-                            alt="Logo"
-                            height="30"
-                            class="me-2">
-
-                        <span class="small">
-                            Tu minimarket online
-                        </span>
-
-                    </div>
-
-                    <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal">
-
-                    </button>
-
-                </div>
-
-                <!-- BODY -->
-
-                <div class="modal-body p-0"
-                    id="modal-content-body">
-
-                </div>
-
-                <!-- FOOTER -->
-
-                <div class="modal-footer bg-success text-white border-0 py-2 px-4 d-flex justify-content-between align-items-center">
-
-                    <div class="small">
-
-                        <p class="mb-0 fw-bold">
-                            NovaMarket
-                        </p>
-
-                        <p class="mb-0"
-                            style="font-size: 0.7rem;">
-
-                            Calidad y frescura garantizada.
-
-                        </p>
-
-                    </div>
-
-                    <img src="../img/Utplogonuevo.svg.png"
-                        alt="UTP"
-                        height="30">
-
-                </div>
-
+              <span class="small"> Tu minimarket online </span>
             </div>
 
-        </div>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
 
+          <!-- BODY -->
+
+          <div class="modal-body p-0" id="modal-content-body"></div>
+
+          <!-- FOOTER -->
+
+          <div
+            class="modal-footer bg-success text-white border-0 py-2 px-4 d-flex justify-content-between align-items-center"
+          >
+            <div class="small">
+              <p class="mb-0 fw-bold">NovaMarket</p>
+
+              <p class="mb-0" style="font-size: 0.7rem">
+                Calidad y frescura garantizada.
+              </p>
+            </div>
+
+            <img src="../img/Utplogonuevo.svg.png" alt="UTP" height="30" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- =========================
@@ -652,7 +454,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script src="carrito.js"></script>
     <script src="productos.js"></script>
-
-</body>
-
+  </body>
 </html>

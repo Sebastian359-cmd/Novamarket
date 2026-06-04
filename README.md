@@ -1,1 +1,0 @@
-# Dise-o-de-patrones
