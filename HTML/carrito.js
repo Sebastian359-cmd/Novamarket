@@ -133,9 +133,17 @@ function renderCarrito() {
     id="tipoEnvio"
     onchange="calcularTotal(${total})"
 >
-                 <option value="0"> Recojo en tienda (S/ 0) </option>
-                  <option value="15"> Envío normal (S/ 15) </option>
-                   <option value="30"> Envío express (S/ 30) </option> 
+                 <option value="tienda">
+    Recojo en tienda (S/ 0)
+</option>
+
+<option value="normal">
+    Envío normal (S/ 15)
+</option>
+
+<option value="express">
+    Envío express (S/ 30)
+</option>
                    </select> </div>
 
                     <!-- FACTORY --> 
@@ -243,7 +251,41 @@ renderCarrito();
 // FINALIZAR COMPRA
 // =========================
 
-async function calcularTotal(totalBase){
+async function calcularTotal(totalBase) {
+  const metodo = document.getElementById("metodoPago").value;
+
+  const envio = document.getElementById("tipoEnvio").value;
+
+  try {
+    const response = await fetch(
+      "http://localhost:8080/api/pago",
+
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          metodo: metodo,
+
+          total: totalBase,
+
+          envio: envio,
+        }),
+      },
+    );
+
+    const resultado = await response.json();
+
+    document.getElementById("totalFinal").innerHTML = `S/ ${resultado.total}`;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+async function finalizarCompra(totalBase){
 
     const metodo =
 
@@ -251,15 +293,11 @@ async function calcularTotal(totalBase){
             "metodoPago"
         ).value;
 
-    const envio = Number(
+    const envio =
 
         document.getElementById(
             "tipoEnvio"
-        ).value
-    );
-
-    const subtotal =
-        totalBase + envio;
+        ).value;
 
     try{
 
@@ -281,7 +319,9 @@ async function calcularTotal(totalBase){
 
                     metodo: metodo,
 
-                    total: subtotal
+                    total: totalBase,
+
+                    envio: envio
                 })
             }
         );
@@ -289,14 +329,26 @@ async function calcularTotal(totalBase){
         const resultado =
             await response.json();
 
-        document.getElementById(
-            "totalFinal"
-        ).innerHTML =
+        alert(
 
-            `S/ ${resultado.total}`;
+            "Compra finalizada\n\n" +
+
+            "Método: " +
+            resultado.metodo +
+
+            "\nEnvío: " +
+            resultado.envio +
+
+            "\nTotal: S/ " +
+            resultado.total
+        );
 
     }catch(error){
 
         console.log(error);
+
+        alert(
+            "Error al procesar compra"
+        );
     }
 }
