@@ -1,16 +1,22 @@
 package com.example.Minimarket;
 
-import com.example.Minimarket.DTO.PagoRequest;
-
-import com.example.Minimarket.Factory.MetodoPago;
-import com.example.Minimarket.Factory.MetodoPagoFactory;
-
-import com.example.Minimarket.Decorator.*;
-
-import org.springframework.web.bind.annotation.*;
-
 import java.util.HashMap;
 import java.util.Map;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.Minimarket.DTO.PagoRequest;
+import com.example.Minimarket.Decorator.EnvioExpressDecorator;
+import com.example.Minimarket.Decorator.EnvioNormalDecorator;
+import com.example.Minimarket.Decorator.Pedido;
+import com.example.Minimarket.Decorator.PedidoBase;
+import com.example.Minimarket.Decorator.RecojoTiendaDecorator;
+import com.example.Minimarket.Factory.MetodoPago;
+import com.example.Minimarket.Factory.MetodoPagoFactory;
 
 @RestController
 
@@ -37,38 +43,17 @@ public class PagoController {
                 request.getTotal()
             );
 
-        switch(
-            request.getEnvio()
-        ){
-
-            case "normal":
-
-                pedido =
-
-                    new EnvioNormalDecorator(
-                        pedido
-                    );
-
-                break;
-
-            case "express":
-
-                pedido =
-
-                    new EnvioExpressDecorator(
-                        pedido
-                    );
-
-                break;
-
-            default:
-
-                pedido =
-
-                    new RecojoTiendaDecorator(
-                        pedido
-                    );
-        }
+        pedido = switch (request.getEnvio()) {
+            case "normal" -> new EnvioNormalDecorator(
+                    pedido
+            );
+            case "express" -> new EnvioExpressDecorator(
+                    pedido
+            );
+            default -> new RecojoTiendaDecorator(
+                    pedido
+            );
+        };
 
         double totalDecorado =
 
