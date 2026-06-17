@@ -27,11 +27,7 @@
     />
   </head>
 
-  <body>
-    <!-- =========================
-         HEADER
-    ========================= -->
-
+  <s>
     <header>
       <a href="index.html"
         ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
@@ -64,10 +60,6 @@
         </ul>
       </nav>
     </header>
-
-    <!-- =========================
-         MAIN
-    ========================= -->
 
     <main>
       <div class="modal" id="modalLogin">
@@ -316,24 +308,6 @@
       </section>
 
       <!-- =========================
-             VIDEO
-        ========================= -->
-
-      <section class="video">
-        <h2 class="titulo-seccion">Conoce NovaMarket</h2>
-
-        <p class="subtitulo1">
-          Descubre cómo trabajamos para brindarte la mejor experiencia online.
-        </p>
-
-        <video controls>
-          <source src="../video/videoplayback.mp4" type="video/mp4" />
-
-          Tu navegador no soporta videos.
-        </video>
-      </section>
-
-      <!-- =========================
              TESTIMONIOS
         ========================= -->
 
@@ -397,14 +371,10 @@
       </section>
     </main>
 
-    <!-- =========================
-         FOOTER
-    ========================= -->
+    <!-- FOOTER-->
 
     <footer class="footer" id="pie-pagina">
       <div class="footer-contenido">
-        <!-- LOGO -->
-
         <div class="footer-col">
           <img src="../img/logofinal1.png" alt="NovaMarket" width="250" />
 
@@ -431,8 +401,6 @@
           </div>
         </div>
 
-        <!-- TIENDAS -->
-
         <div class="footer-col">
           <h3>Tiendas Asociadas</h3>
 
@@ -458,8 +426,6 @@
           </div>
         </div>
 
-        <!-- CONTACTO -->
-
         <div class="footer-col">
           <h3>Contacto</h3>
 
@@ -484,9 +450,7 @@
       </p>
     </footer>
 
-    <!-- =========================
-         MODAL
-    ========================= -->
+    <!-- MODAL-->
 
     <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -512,11 +476,7 @@
             ></button>
           </div>
 
-          <!-- BODY -->
-
           <div class="modal-body p-0" id="modal-content-body"></div>
-
-          <!-- FOOTER -->
 
           <div class="modal-footer bg-success text-white border-0">
             <div>
@@ -531,13 +491,16 @@
       </div>
     </div>
 
-    <!-- =========================
-         SCRIPTS
-    ========================= -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script src="supabase.js"></script>
+
+<script src="login.js"></script>
+
+<script src="productos.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="login.js"></script>
-    <script src="productos.js"></script>
-    <script src="js/carrito.js"></script>
+
+
   </body>
 </html>
+ 
