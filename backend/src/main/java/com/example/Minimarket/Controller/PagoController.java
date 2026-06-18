@@ -1,4 +1,4 @@
-package com.example.Minimarket;
+package com.example.Minimarket.Controller;
 
 import com.example.Minimarket.DTO.PagoRequest;
 

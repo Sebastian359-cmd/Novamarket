@@ -1,4 +1,4 @@
-package com.example.Minimarket.Interfaces;
+package com.example.Minimarket.Repository;
 
 import com.example.Minimarket.Tablas.Carrito;
 

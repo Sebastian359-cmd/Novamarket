@@ -1,9 +1,8 @@
-package com.example.Minimarket;
+package com.example.Minimarket.Controller;
 
-import com.example.Minimarket.Interfaces.CarritoRepository;
-import com.example.Minimarket.Interfaces.ProductoRepository;
-import com.example.Minimarket.Interfaces.UsuarioRepository;
-
+import com.example.Minimarket.Repository.CarritoRepository;
+import com.example.Minimarket.Repository.ProductoRepository;
+import com.example.Minimarket.Repository.UsuarioRepository;
 import com.example.Minimarket.Tablas.Carrito;
 import com.example.Minimarket.Tablas.Producto;
 import com.example.Minimarket.Tablas.Usuario;

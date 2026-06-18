@@ -1,5 +1,3 @@
-
-
 window.abrirLogin = function () {
     document.getElementById("modalLogin").style.display = "flex";
 };
@@ -16,84 +14,135 @@ window.cerrarRegistro = function () {
     document.getElementById("modalRegistro").style.display = "none";
 };
 
-window.login = login;
-window.registrar = registrar;
-
 async function login() {
 
-    const correo = document.getElementById("correoLogin").value;
-    const password = document.getElementById("passwordLogin").value;
-    const mensaje = document.getElementById("mensaje");
+    const correo =
+        document.getElementById("correoLogin").value;
 
-    const { data, error } = await window.supabaseClient
-        .from("usuarios")
-        .select("*")
-        .eq("correo", correo)
-        .eq("password", password)
-        .single();
+    const password =
+        document.getElementById("passwordLogin").value;
 
-    if (error || !data) {
-        mensaje.textContent = "Correo o contraseña incorrectos";
-        return;
+    const mensaje =
+        document.getElementById("mensaje");
+
+    try {
+
+        const respuesta = await fetch(
+            "http://localhost:8080/api/usuarios/login",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    correo,
+                    password
+                })
+            }
+        );
+
+        const usuario =
+            await respuesta.json();
+
+        if (!usuario) {
+
+            mensaje.textContent =
+                "Usuario no encontrado";
+
+            return;
+        }
+
+        localStorage.setItem(
+            "usuario",
+            JSON.stringify(usuario)
+        );
+
+        mensaje.textContent =
+            "Bienvenido " + usuario.nombre;
+
+        setTimeout(() => {
+
+            if (
+                usuario.rol === "ADMIN"
+            ) {
+
+                window.location.href =
+                    "admin.html";
+
+            } else {
+
+                window.location.href =
+                    "index.html";
+
+            }
+
+        }, 1000);
+
+    } catch (error) {
+
+        console.error(error);
+
+        mensaje.textContent =
+            "Error de conexión";
+
     }
-
-    localStorage.setItem(
-        "usuario",
-        JSON.stringify(data)
-    );
-
-    mensaje.textContent = "Bienvenido " + data.nombre;
 }
 
 async function registrar() {
 
-    const nombre = document.getElementById("nombreRegistro").value;
-    const correo = document.getElementById("correoRegistro").value;
-    const password = document.getElementById("passwordRegistro").value;
-    const mensaje = document.getElementById("mensajeRegistro");
+    const nombre =
+        document.getElementById("nombreRegistro").value;
 
-    const { error } = await supabase
-        .from("usuarios")
-        .insert({
-            nombre,
-            correo,
-            password,
-            rol: "cliente"
-        });
+    const correo =
+        document.getElementById("correoRegistro").value;
 
-    if (error) {
+    const password =
+        document.getElementById("passwordRegistro").value;
 
-        mensaje.textContent =
-            "Error al registrar";
+    const mensaje =
+        document.getElementById("mensajeRegistro");
+
+    try {
+
+        const respuesta = await fetch(
+            "http://localhost:8080/api/usuarios/registro",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    nombre,
+                    correo,
+                    password
+                })
+            }
+        );
+
+        if (respuesta.ok) {
+
+            mensaje.textContent =
+                "Usuario registrado correctamente";
+
+        } else {
+
+            mensaje.textContent =
+                "Error al registrar";
+
+        }
+
+    } catch (error) {
 
         console.error(error);
 
-        return;
+        mensaje.textContent =
+            "Error de conexión";
     }
-
-    mensaje.textContent =
-        "Usuario registrado correctamente";
 }
 
-const usuario = JSON.parse(
-    localStorage.getItem("usuario")
-);
-
-if (usuario) {
-
-    document.querySelector(".botones-auth")
-        .innerHTML = `
-            <span>Hola, ${usuario.nombre}</span>
-
-            <button onclick="cerrarSesion()">
-                Salir
-            </button>
-        `;
-}
-
-window.cerrarSesion = function () {
-
-    localStorage.removeItem("usuario");
-
-    window.location.reload();
-};
+window.login = login;
+window.registrar = registrar;
