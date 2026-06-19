@@ -9,6 +9,8 @@ import com.example.Minimarket.Tablas.Marca;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
@@ -21,6 +23,12 @@ public class MarcaController {
 
     @GetMapping("/api/marcas")
     public List<Marca> obtenerTodasLasMarcas() {
-        return marcaRepository.findAll(); 
+        return marcaRepository.findAll();
+    }
+
+    @PostMapping("/api/marcas")
+    public Marca guardarMarca(
+            @RequestBody Marca marca) {
+        return marcaRepository.save(marca);
     }
 }

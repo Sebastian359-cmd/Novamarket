@@ -23,14 +23,11 @@ function showToast(msg) {
 function showCheckout(usuario, metodo, envio, total) {
   const overlay = document.getElementById("checkout-overlay");
 
-  if (!overlay) {
-    console.error("No existe checkout-overlay en el HTML");
-    return;
-  }
-
   overlay.innerHTML = `
     <div class="checkout-box">
-      <h2>🎉 Compra Exitosa</h2>
+      <div class="check-icon"></div>
+
+      <h2>Compra Aprobada</h2>
 
       <p><strong>Usuario:</strong> ${usuario?.nombre || "Invitado"}</p>
       <p><strong>Método:</strong> ${metodo}</p>
@@ -45,11 +42,30 @@ function showCheckout(usuario, metodo, envio, total) {
 
   overlay.style.display = "flex";
 }
-
 function cerrarCheckout() {
   const overlay = document.getElementById("checkout-overlay");
-  if (overlay) overlay.style.display = "none";
-}
+  const box = overlay.querySelector(".checkout-box");
 
+  if (box) {
+    box.classList.add("fade-out");
+
+    setTimeout(() => {
+      overlay.style.display = "none";
+    }, 300);
+  } else {
+    overlay.style.display = "none";
+  }
+}
 window.showCheckout = showCheckout;
 window.cerrarCheckout = cerrarCheckout;
+function mostrarLoginRequerido() {
+  document.getElementById("login-required-overlay").style.display = "flex";
+}
+
+function cerrarLoginRequerido() {
+  document.getElementById("login-required-overlay").style.display = "none";
+}
+
+window.mostrarLoginRequerido = mostrarLoginRequerido;
+
+window.cerrarLoginRequerido = cerrarLoginRequerido;

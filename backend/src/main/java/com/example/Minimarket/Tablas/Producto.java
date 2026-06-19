@@ -22,7 +22,7 @@ public class Producto {
 
     private String nombre;
     private double precio;
-    private String país;
+    private String pais;
     private int stock;
 
     private String descripcion;
@@ -63,12 +63,12 @@ public class Producto {
         this.precio = precio;
     }
 
-    public String getPaís() {
-        return país;
+    public String getPais() {
+        return pais;
     }
 
-    public void setPaís(String país) {
-        this.país = país;
+    public void setPais(String pais) {
+        this.pais = pais;
     }
 
     public int getStock() {

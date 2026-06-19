@@ -246,11 +246,19 @@ async function calcularTotal(totalBase) {
 }
 
 async function finalizarCompra(totalBase) {
-  const metodo = document.getElementById("metodoPago").value;
-  const envio = document.getElementById("tipoEnvio").value;
+
   const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-  const totalFinal = await recalcularTotal(totalBase);
+  if (!usuario) {
+    mostrarLoginRequerido();
+    return;
+  }
+
+  const metodo = document.getElementById("metodoPago").value;
+  const envio = document.getElementById("tipoEnvio").value;
+
+  const totalFinal = totalCalculado || totalBase;
+
   showCheckout(
     usuario,
     metodo,
@@ -262,19 +270,20 @@ async function finalizarCompra(totalBase) {
   localStorage.setItem("carrito", JSON.stringify(carrito));
   renderCarrito();
 
-  totalCalculado = 0; // reset importante
+  totalCalculado = 0;
 }
+window.abrirRegistro = function () {
+  const modal = document.getElementById("modalRegistro");
 
-async function recalcularTotal(totalBase) {
-  const metodo = document.getElementById("metodoPago").value;
-  const envio = document.getElementById("tipoEnvio").value;
+  if (!modal) return;
 
-  const response = await fetch("http://localhost:8080/api/pago", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ metodo, total: totalBase, envio })
-  });
+  modal.style.display = "flex";
+};
 
-  const resultado = await response.json();
-  return resultado.total;
-}
+window.abrirLogin = function () {
+  const modal = document.getElementById("modalLogin");
+
+  if (!modal) return;
+
+  modal.style.display = "flex";
+};

@@ -21,7 +21,7 @@
   </head>
 
   <body>
-        <header>
+    <header>
       <a href="index.html"
         ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
       /></a>
@@ -30,15 +30,48 @@
         <ul class="menu-nav">
           <li><a href="index.html">Inicio</a></li>
 
-          <li><a href="#pie-pagina">Contacto</a></li>
+          <li><a href="tienda.html">Tienda</a></li>
 
           <!-- BOTONES -->
           <li id="authButtons"></li>
-          </li>
         </ul>
       </nav>
     </header>
-    <div class="modal" id="modalLogin"></div>
+
+  <div class="modal" id="modalLogin">
+  <div class="modal-contenido">
+
+    <span class="cerrar" onclick="cerrarLogin()">&times;</span>
+
+    <h2>Iniciar sesión</h2>
+
+    <input type="email" id="correoLogin" placeholder="Correo">
+    <input type="password" id="passwordLogin" placeholder="Contraseña">
+
+    <p id="mensaje"></p>
+
+    <button onclick="login()">Entrar</button>
+
+  </div>
+</div>
+<div class="modal" id="modalRegistro">
+  <div class="modal-contenido">
+
+    <span class="cerrar" onclick="cerrarRegistro()">&times;</span>
+
+    <h2>Crear cuenta</h2>
+
+    <input type="text" id="nombreRegistro" placeholder="Nombre">
+    <input type="email" id="correoRegistro" placeholder="Correo">
+    <input type="password" id="passwordRegistro" placeholder="Contraseña">
+
+    <p id="mensajeRegistro"></p>
+
+    <button onclick="registrar()">Registrarse</button>
+
+  </div>
+</div>
+
     <div id="checkout-overlay"></div>
     <div class="contenedor-carrito">
       <a href="tienda.html" class="btn-volver">
@@ -54,8 +87,19 @@
 
       <div id="contenidoCarrito"></div>
     </div>
-    <script src="auth.js"></script>
+    <div id="login-required-overlay">
+      <div class="login-required-box">
+        <h3>Inicia sesión</h3>
+
+        <p>Debes iniciar sesión para realizar una compra.</p>
+
+        <button onclick="cerrarLoginRequerido()">Entendido</button>
+      </div>
+    </div>
+
+    <script src="login.js"></script>
     <script src="ui.js"></script>
     <script src="carrito.js"></script>
+  <script src="auth.js"></script>
   </body>
 </html>

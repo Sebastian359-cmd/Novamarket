@@ -246,48 +246,175 @@ nav a:hover {
 }
 #checkout-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: rgba(0, 0, 0, 0.6);
 
-  display: none; /* importante */
+  display: none;
   justify-content: center;
   align-items: center;
 
   z-index: 99999;
 }
 
+/* caja principal */
 .checkout-box {
   background: white;
-  padding: 25px;
-  border-radius: 12px;
-
   width: 380px;
+  padding: 30px;
+  border-radius: 14px;
   text-align: center;
 
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  transform: scale(0.6);
+  opacity: 0;
 
+  animation: popIn 0.4s ease forwards;
+}
+
+/* círculo de éxito */
+.check-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 15px;
+
+  border-radius: 50%;
+  background: #198754;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  animation: pulse 1s ease infinite;
+}
+
+/* check */
+.check-icon::after {
+  content: "✓";
+  color: white;
+  font-size: 40px;
+  font-weight: bold;
+}
+
+/* animación entrada */
+@keyframes popIn {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* pulso verde */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* fade out */
+.fade-out {
+  animation: fadeOut 0.4s ease forwards;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+#login-required-overlay {
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0,0,0,.5);
+
+  display: none;
+
+  justify-content: center;
+  align-items: center;
+
+  z-index: 99999;
+}
+
+.login-required-box {
+  background: white;
+
+  padding: 25px;
+
+  width: 320px;
+
+  border-radius: 12px;
+
+  text-align: center;
+
+  animation: aparecer .25s ease;
+}
+
+.login-required-box h3 {
+  margin-bottom: 10px;
+}
+
+.login-required-box button {
+  margin-top: 15px;
+
+  border: none;
+
+  padding: 10px 20px;
+
+  background: #198754;
+
+  color: white;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-contenido {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   animation: pop 0.25s ease;
 }
 
-.checkout-box h2 {
-  margin-bottom: 15px;
-}
-
-.checkout-box p {
-  margin: 6px 0;
-}
-
-/* animación de entrada */
 @keyframes pop {
   from {
-    transform: scale(0.7);
+    transform: scale(0.9);
     opacity: 0;
   }
   to {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+.cerrar {
+  position: absolute;
+  margin-left: 300px;
+  cursor: pointer;
+  font-size: 22px;
 }

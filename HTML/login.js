@@ -7,7 +7,7 @@ async function login() {
     const respuesta = await fetch("http://localhost:8080/api/usuarios/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ correo, password })
+      body: JSON.stringify({ correo, password }),
     });
 
     const usuario = await respuesta.json();
@@ -23,12 +23,13 @@ async function login() {
 
     setTimeout(() => {
       if (usuario.rol === "ADMIN") {
-        window.location.href = "admin.html";
+        window.location.href = "panel-admin/admin.html";
       } else {
-        window.location.href = "index.html";
+        renderAuth();
+        cerrarLogin();
+        showToast("Bienvenido " + usuario.nombre);
       }
     }, 800);
-
   } catch (error) {
     console.error(error);
     mensaje.textContent = "Error de conexión";
@@ -41,11 +42,14 @@ async function registrar() {
   const mensaje = document.getElementById("mensajeRegistro");
 
   try {
-    const respuesta = await fetch("http://localhost:8080/api/usuarios/registro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, correo, password })
-    });
+    const respuesta = await fetch(
+      "http://localhost:8080/api/usuarios/registro",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre, correo, password }),
+      },
+    );
 
     if (!respuesta.ok) {
       mensaje.textContent = "Error al registrar (correo ya existe)";
@@ -64,7 +68,6 @@ async function registrar() {
     if (typeof renderAuth === "function") {
       renderAuth();
     }
-
   } catch (error) {
     console.error(error);
     mensaje.textContent = "Error de conexión";
