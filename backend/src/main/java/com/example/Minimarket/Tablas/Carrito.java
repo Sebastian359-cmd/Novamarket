@@ -12,37 +12,17 @@ public class Carrito {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // =========================
-    // USUARIO
-    // =========================
-
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
-
-    // =========================
-    // PRODUCTO
-    // =========================
 
     @ManyToOne
     @JoinColumn(name = "producto_id")
     private Producto producto;
 
-    // =========================
-    // CANTIDAD
-    // =========================
-
     private int cantidad;
 
-    // =========================
-    // FECHA
-    // =========================
-
     private LocalDateTime fecha_agregado;
-
-    // =========================
-    // CONSTRUCTOR
-    // =========================
 
     public Carrito() {
 

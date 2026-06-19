@@ -21,6 +21,25 @@
   </head>
 
   <body>
+        <header>
+      <a href="index.html"
+        ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
+      /></a>
+
+      <nav>
+        <ul class="menu-nav">
+          <li><a href="index.html">Inicio</a></li>
+
+          <li><a href="#pie-pagina">Contacto</a></li>
+
+          <!-- BOTONES -->
+          <li id="authButtons"></li>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    <div class="modal" id="modalLogin"></div>
+    <div id="checkout-overlay"></div>
     <div class="contenedor-carrito">
       <a href="tienda.html" class="btn-volver">
         <i class="fa-solid fa-arrow-left"></i>
@@ -35,7 +54,8 @@
 
       <div id="contenidoCarrito"></div>
     </div>
-
+    <script src="auth.js"></script>
+    <script src="ui.js"></script>
     <script src="carrito.js"></script>
   </body>
 </html>

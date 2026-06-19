@@ -17,11 +17,14 @@ public class UsuarioController {
 
     @PostMapping("/login")
     public Usuario login(
-            @RequestBody LoginRequest request
-    ) {
+            @RequestBody LoginRequest request) {
         return usuarioService.login(
                 request.getCorreo(),
-                request.getPassword()
-        );
+                request.getPassword());
+    }
+
+    @PostMapping("/registro")
+    public Usuario registrar(@RequestBody Usuario usuario) {
+        return usuarioService.registrar(usuario);
     }
 }

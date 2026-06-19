@@ -1,12 +1,4 @@
-// =========================
-// CARGAR CARRITO
-// =========================
-
 let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-
-// =========================
-// CONTENEDOR
-// =========================
 
 const contenedor = document.getElementById("contenidoCarrito");
 
@@ -179,19 +171,11 @@ function renderCarrito() {
   actualizarContador();
 }
 
-// =========================
-// AUMENTAR
-// =========================
-
 function aumentarCantidad(index) {
   carrito[index].cantidad++;
 
   guardar();
 }
-
-// =========================
-// DISMINUIR
-// =========================
 
 function disminuirCantidad(index) {
   if (carrito[index].cantidad > 1) {
@@ -203,29 +187,17 @@ function disminuirCantidad(index) {
   guardar();
 }
 
-// =========================
-// ELIMINAR
-// =========================
-
 function eliminarProducto(index) {
   carrito.splice(index, 1);
 
   guardar();
 }
 
-// =========================
-// GUARDAR
-// =========================
-
 function guardar() {
   localStorage.setItem("carrito", JSON.stringify(carrito));
 
   renderCarrito();
 }
-
-// =========================
-// CONTADOR
-// =========================
 
 function actualizarContador() {
   const contador = document.querySelector(".contador-carrito");
@@ -241,114 +213,68 @@ function actualizarContador() {
   contador.innerHTML = total;
 }
 
-// =========================
-// INICIAR
-// =========================
-
 renderCarrito();
-
-// =========================
-// FINALIZAR COMPRA
-// =========================
 
 async function calcularTotal(totalBase) {
   const metodo = document.getElementById("metodoPago").value;
-
   const envio = document.getElementById("tipoEnvio").value;
 
   try {
-    const response = await fetch(
-      "http://localhost:8080/api/pago",
-
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          metodo: metodo,
-
-          total: totalBase,
-
-          envio: envio,
-        }),
+    const response = await fetch("http://localhost:8080/api/pago", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({
+        metodo,
+        total: totalBase,
+        envio,
+      }),
+    });
 
     const resultado = await response.json();
 
-    document.getElementById("totalFinal").innerHTML = `S/ ${resultado.total}`;
+    // 🔥 GUARDAS EL VALOR
+    totalCalculado = resultado.total;
+
+    document.getElementById("totalFinal").innerHTML =
+      `S/ ${resultado.total}`;
+
   } catch (error) {
     console.log(error);
   }
 }
 
-async function finalizarCompra(totalBase){
+async function finalizarCompra(totalBase) {
+  const metodo = document.getElementById("metodoPago").value;
+  const envio = document.getElementById("tipoEnvio").value;
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const metodo =
+  const totalFinal = await recalcularTotal(totalBase);
+  showCheckout(
+    usuario,
+    metodo,
+    envio,
+    totalFinal
+  );
 
-        document.getElementById(
-            "metodoPago"
-        ).value;
+  carrito = [];
+  localStorage.setItem("carrito", JSON.stringify(carrito));
+  renderCarrito();
 
-    const envio =
+  totalCalculado = 0; // reset importante
+}
 
-        document.getElementById(
-            "tipoEnvio"
-        ).value;
+async function recalcularTotal(totalBase) {
+  const metodo = document.getElementById("metodoPago").value;
+  const envio = document.getElementById("tipoEnvio").value;
 
-    try{
+  const response = await fetch("http://localhost:8080/api/pago", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ metodo, total: totalBase, envio })
+  });
 
-        const response = await fetch(
-
-            "http://localhost:8080/api/pago",
-
-            {
-
-                method: "POST",
-
-                headers:{
-
-                    "Content-Type":
-                    "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    metodo: metodo,
-
-                    total: totalBase,
-
-                    envio: envio
-                })
-            }
-        );
-
-        const resultado =
-            await response.json();
-
-        alert(
-
-            "Compra finalizada\n\n" +
-
-            "Método: " +
-            resultado.metodo +
-
-            "\nEnvío: " +
-            resultado.envio +
-
-            "\nTotal: S/ " +
-            resultado.total
-        );
-
-    }catch(error){
-
-        console.log(error);
-
-        alert(
-            "Error al procesar compra"
-        );
-    }
+  const resultado = await response.json();
+  return resultado.total;
 }
