@@ -1,0 +1,367 @@
+function mostrarDashboard() {
+  document.getElementById("contenido").innerHTML = `
+        <h1>Dashboard</h1>
+
+        <div class="cards">
+
+            <h3>Productos: 0</h3>
+
+            <h3>Usuarios: 0</h3>
+
+            <h3>Compras: 0</h3>
+
+        </div>
+    `;
+}
+
+async function mostrarProductos() {
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/productos");
+
+    const productos = await respuesta.json();
+
+    let filas = "";
+
+    productos.forEach((producto) => {
+      filas += `
+                <tr>
+                    <td>${producto.id}</td>
+                    <td>${producto.nombre}</td>
+                    <td>S/${producto.precio}</td>
+                    <td>${producto.stock}</td>
+
+                    <td>
+                        <button>
+                            Editar
+                        </button>
+                    </td>
+
+                    <td>
+                        <button>
+                            Eliminar
+                        </button>
+                    </td>
+                </tr>
+            `;
+    });
+
+    document.getElementById("contenido").innerHTML = `
+
+            <h1>Productos</h1>
+
+            <button>
+                Nuevo Producto
+            </button>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Editar</th>
+                        <th>Eliminar</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${filas}
+
+                </tbody>
+
+            </table>
+        `;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function mostrarUsuarios() {
+  document.getElementById("contenido").innerHTML = `
+        <h1>Usuarios</h1>
+    `;
+}
+
+function mostrarCompras() {
+  document.getElementById("contenido").innerHTML = `
+        <h1>Compras</h1>
+    `;
+}
+
+async function mostrarProductos() {
+  const respuesta = await fetch("http://localhost:8080/api/productos");
+
+  const productos = await respuesta.json();
+
+  let html = `
+        <h2>Productos</h2>
+
+        <button onclick="abrirModalProducto()">
+            Nuevo Producto
+        </button>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acciones</th>
+            </tr>
+    `;
+
+  productos.forEach((producto) => {
+    html += `
+            <tr>
+
+                <td>${producto.id}</td>
+
+                <td>${producto.nombre}</td>
+
+                <td>S/${producto.precio}</td>
+
+                <td>${producto.stock}</td>
+
+                <td>
+
+                    <button
+                        <button onclick="editarProducto(${producto.id})">Editar
+                    </button>
+
+                    <button
+                        onclick="eliminarProducto(${producto.id})">Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+  });
+
+  html += `</table>`;
+
+  document.getElementById("contenido").innerHTML = html;
+}
+
+function cerrarSesion() {
+  localStorage.removeItem("usuario");
+
+  window.location.href = "../index.html";
+}
+
+async function abrirModalProducto() {
+  await cargarCategorias();
+
+  await cargarMarcas();
+
+  document.getElementById("idProducto").value = "";
+
+  document.getElementById("modalProducto").style.display = "flex";
+}
+
+function cerrarModalProducto() {
+  document.getElementById("modalProducto").style.display = "none";
+}
+
+async function cargarCategorias() {
+  const respuesta = await fetch("http://localhost:8080/api/categorias");
+
+  const categorias = await respuesta.json();
+
+  const select = document.getElementById("categoriaProducto");
+
+  select.innerHTML = "";
+
+  categorias.forEach((categoria) => {
+    select.innerHTML += `
+            <option value="${categoria.id}">
+                ${categoria.nombre}
+            </option>
+        `;
+  });
+}
+
+async function cargarMarcas() {
+  const respuesta = await fetch("http://localhost:8080/api/marcas");
+
+  const marcas = await respuesta.json();
+
+  const select = document.getElementById("marcaProducto");
+
+  select.innerHTML = "";
+
+  marcas.forEach((marca) => {
+    select.innerHTML += `
+            <option value="${marca.id}">
+                ${marca.nombre}
+            </option>
+        `;
+  });
+}
+
+async function guardarProducto() {
+  const id = document.getElementById("idProducto").value;
+
+  const boton = document.getElementById("btnGuardarProducto");
+
+  boton.disabled = true;
+  boton.textContent = "Guardando...";
+
+  const producto = {
+    nombre: document.getElementById("nombreProducto").value,
+
+    precio: parseFloat(document.getElementById("precioProducto").value),
+
+    pais: document.getElementById("paisProducto").value,
+
+    stock: parseInt(document.getElementById("stockProducto").value),
+
+    descripcion: document.getElementById("descripcionProducto").value,
+
+    imageUrl: document.getElementById("imagenProducto").value,
+
+    categoria: {
+      id: parseInt(document.getElementById("categoriaProducto").value),
+    },
+
+    marca: {
+      id: parseInt(document.getElementById("marcaProducto").value),
+    },
+  };
+
+  const url = id
+    ? `http://localhost:8080/api/productos/${id}`
+    : "http://localhost:8080/api/productos";
+
+  const metodo = id ? "PUT" : "POST";
+
+  try {
+    const respuesta = await fetch(url, {
+      method: metodo,
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(producto),
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Error al guardar");
+    }
+
+    alert(id ? "Producto actualizado" : "Producto guardado");
+
+    cerrarModalProducto();
+
+    mostrarProductos();
+  } catch (error) {
+    console.error(error);
+
+    alert("No se pudo guardar");
+  } finally {
+    boton.disabled = false;
+
+    boton.textContent = "Guardar";
+  }
+}
+
+async function editarProducto(id) {
+  try {
+    await cargarCategorias();
+
+    await cargarMarcas();
+
+    const respuesta = await fetch("http://localhost:8080/api/productos");
+
+    const productos = await respuesta.json();
+
+    const producto = productos.find((p) => p.id === id);
+
+    if (!producto) {
+      alert("Producto no encontrado");
+
+      return;
+    }
+
+    document.getElementById("idProducto").value = producto.id;
+
+    document.getElementById("nombreProducto").value = producto.nombre;
+
+    document.getElementById("precioProducto").value = producto.precio;
+
+    document.getElementById("paisProducto").value = producto.pais;
+
+    document.getElementById("stockProducto").value = producto.stock;
+
+    document.getElementById("descripcionProducto").value = producto.descripcion;
+
+    document.getElementById("imagenProducto").value = producto.imageUrl;
+
+    document.getElementById("categoriaProducto").value = producto.categoria.id;
+
+    document.getElementById("marcaProducto").value = producto.marca.id;
+
+    document.getElementById("modalProducto").style.display = "flex";
+  } catch (error) {
+    console.error(error);
+
+    alert("Error al cargar producto");
+  }
+}
+
+async function eliminarProducto(id) {
+  if (!confirm("¿Deseas eliminar este producto?")) {
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(`http://localhost:8080/api/productos/${id}`, {
+      method: "DELETE",
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Error al eliminar");
+    }
+
+    alert("Producto eliminado correctamente");
+
+    mostrarProductos();
+  } catch (error) {
+    console.error(error);
+
+    alert("No se pudo eliminar el producto");
+  }
+}
+
+function abrirModalMarca() {
+  document.getElementById("modalMarca").style.display = "flex";
+}
+
+function cerrarModalMarca() {
+  document.getElementById("modalMarca").style.display = "none";
+}
+
+async function guardarMarca() {
+  const nombre = document.getElementById("nombreMarca").value;
+
+  await fetch("http://localhost:8080/api/marcas", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      nombre,
+    }),
+  });
+
+  await cargarMarcas();
+
+  cerrarModalMarca();
+}

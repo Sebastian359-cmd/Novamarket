@@ -21,9 +21,14 @@ body {
     line-height: 1.6;
 }
 
-/* =========================
-   CONTENEDOR
-========================= */
+#mensaje{
+    min-height:20px;
+    margin-top:8px;
+    font-size:14px;
+    color:#dc3545;
+    font-weight:500;
+}
+
 
 .contenedor {
     width: 90%;

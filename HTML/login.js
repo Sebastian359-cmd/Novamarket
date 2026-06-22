@@ -32,9 +32,10 @@ async function login() {
     }, 800);
   } catch (error) {
     console.error(error);
-    mensaje.textContent = "Error de conexión";
+    mensaje.textContent = "Correo o Contraseña incorrecta";
   }
 }
+
 async function registrar() {
   const nombre = document.getElementById("nombreRegistro").value;
   const correo = document.getElementById("correoRegistro").value;
