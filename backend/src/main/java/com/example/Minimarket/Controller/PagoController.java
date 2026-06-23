@@ -27,10 +27,6 @@ public class PagoController {
         @RequestBody PagoRequest request
     ){
 
-        // =========================
-        // DECORATOR
-        // =========================
-
         Pedido pedido =
 
             new PedidoBase(
@@ -74,10 +70,6 @@ public class PagoController {
 
             pedido.obtenerTotal();
 
-        // =========================
-        // FACTORY
-        // =========================
-
         MetodoPago metodo =
 
             MetodoPagoFactory
@@ -91,10 +83,6 @@ public class PagoController {
             metodo.pagar(
                 totalDecorado
             );
-
-        // =========================
-        // RESPUESTA
-        // =========================
 
         Map<String,Object> respuesta =
 

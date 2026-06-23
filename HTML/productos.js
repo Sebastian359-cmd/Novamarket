@@ -267,51 +267,115 @@ function verDetalle(p) {
   myModal.show();
 }
 
-function agregarAlCarrito(idProducto) {
-  let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+async function agregarAlCarrito(idProducto) {
 
-  // Buscar producto
-  const producto = productos.find((p) => p.id === idProducto);
+    const usuario =
+        JSON.parse(
+            localStorage.getItem("usuario")
+        );
 
-  if (!producto) return;
+    if (!usuario) {
 
-  // Verificar si ya existe
-  const existe = carrito.find((item) => item.id === idProducto);
+        mostrarLoginRequerido();
 
-  if (existe) {
-    existe.cantidad++;
-  } else {
-    carrito.push({
-      id: producto.id,
-      nombre: producto.nombre,
-      precio: producto.precio,
-      imageUrl: producto.imageUrl,
-      cantidad: 1,
-    });
-  }
+        return;
+    }
 
-  // Guardar
-  localStorage.setItem("carrito", JSON.stringify(carrito));
+    try {
 
-  actualizarContador();
+        const respuesta =
+            await fetch(
+                "http://localhost:8080/api/carrito/agregar",
+                {
+                    method: "POST",
 
-  showToast("Producto agregado");
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        usuario: {
+                            id: usuario.id
+                        },
+
+                        producto: {
+                            id: idProducto
+                        },
+
+                        cantidad: 1
+                    })
+                }
+            );
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                "Error al agregar producto"
+            );
+        }
+
+        showToast(
+            "Producto agregado"
+        );
+
+        actualizarContador();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudo agregar al carrito"
+        );
+    }
 }
 
-function actualizarContador() {
-  const contador = document.querySelector(".contador-carrito");
+async function actualizarContador() {
 
-  if (!contador) return;
+    const contador =
+        document.querySelector(
+            ".contador-carrito"
+        );
 
-  let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+    if (!contador) return;
 
-  let total = 0;
+    const usuario =
+        JSON.parse(
+            localStorage.getItem("usuario")
+        );
 
-  carrito.forEach((item) => {
-    total += item.cantidad;
-  });
+    if (!usuario) {
 
-  contador.innerHTML = total;
+        contador.innerHTML = 0;
+
+        return;
+    }
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `http://localhost:8080/api/carrito/${usuario.id}`
+            );
+
+        const carrito =
+            await respuesta.json();
+
+        let total = 0;
+
+        carrito.forEach(item => {
+
+            total += item.cantidad;
+        });
+
+        contador.innerHTML = total;
+
+    } catch (error) {
+
+        console.error(error);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", actualizarContador);

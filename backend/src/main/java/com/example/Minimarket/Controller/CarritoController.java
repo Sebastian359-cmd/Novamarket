@@ -26,10 +26,6 @@ public class CarritoController {
     @Autowired
     private ProductoRepository productoRepository;
 
-    // =========================
-    // AGREGAR AL CARRITO
-    // =========================
-
     @PostMapping("/agregar")
     public Carrito agregarProducto(
             @RequestBody Carrito datos){
@@ -57,10 +53,6 @@ public class CarritoController {
 
         return carritoRepository.save(carrito);
     }
-
-    // =========================
-    // OBTENER CARRITO
-    // =========================
 
     @GetMapping("/{usuarioId}")
     public List<Carrito> obtenerCarrito(

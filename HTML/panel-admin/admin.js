@@ -340,6 +340,64 @@ async function eliminarProducto(id) {
   }
 }
 
+async function mostrarUsuarios() {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                "http://localhost:8080/api/usuarios"
+            );
+
+        const usuarios =
+            await respuesta.json();
+
+        let html = `
+            <h2>Usuarios</h2>
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                </tr>
+        `;
+
+        usuarios.forEach(usuario => {
+
+            html += `
+                <tr>
+
+                    <td>${usuario.id}</td>
+
+                    <td>${usuario.nombre}</td>
+
+                    <td>${usuario.correo}</td>
+
+                    <td>${usuario.rol}</td>
+
+                </tr>
+            `;
+        });
+
+        html += `</table>`;
+
+        document.getElementById(
+            "contenido"
+        ).innerHTML = html;
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error al cargar usuarios"
+        );
+    }
+}
+
 function abrirModalMarca() {
   document.getElementById("modalMarca").style.display = "flex";
 }

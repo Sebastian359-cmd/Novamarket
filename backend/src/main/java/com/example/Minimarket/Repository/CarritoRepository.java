@@ -10,4 +10,6 @@ public interface CarritoRepository
         extends JpaRepository<Carrito, Long>{
 
     List<Carrito> findByUsuarioId(Long usuarioId);
+
+    void deleteByUsuarioId(Long usuarioId);
 }

@@ -1,5 +1,6 @@
 package com.example.Minimarket.Service;
 
+import java.util.List;
 import com.example.Minimarket.Repository.UsuarioRepository;
 import com.example.Minimarket.Tablas.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,11 @@ public class UsuarioService {
 
         usuario.setRol("USER");
         return usuarioRepository.save(usuario);
+    }
+
+    public List<Usuario> obtenerUsuarios() {
+
+        return usuarioRepository.findAll();
     }
 
 }
