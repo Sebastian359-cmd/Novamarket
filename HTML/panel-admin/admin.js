@@ -382,88 +382,239 @@ async function mostrarUsuarios() {
 async function mostrarCompras() {
   try {
     const respuesta = await fetch("http://localhost:8080/api/compras");
-
     const compras = await respuesta.json();
 
+    // 1. Inicializamos la variable html con la apertura de la tabla
     let html = `
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
 
-            <h2>Compras</h2>
+    // 2. Iteramos sobre el array de compras
+    compras.forEach((compra) => {
+      let estadoTexto = "";
+
+      switch (compra.estado) {
+        case 1:
+          estadoTexto = "Pagado";
+          break;
+        case 2:
+          estadoTexto = "Enviado";
+          break;
+        case 3:
+          estadoTexto = "Recibido";
+          break;
+        default:
+          estadoTexto = "Desconocido";
+      }
+
+      // 3. Concatenamos cada fila usando los datos de 'compra' y 'estadoTexto'
+      html += `
+        <tr>
+          <td>${compra.id}</td>
+          <td>${compra.usuario.nombre}</td>
+          <td>S/ ${compra.total.toFixed(2)}</td>
+          <td>${estadoTexto}</td>
+          <td>${new Date(compra.fecha).toLocaleString()}</td>
+          <td>
+            ${
+              compra.estado === 1
+                ? `<button onclick="marcarEnviado(${compra.id})">Enviar</button>`
+                : ""
+            }
+            ${
+              compra.estado === 2
+                ? `<button onclick="marcarRecibido(${compra.id})">Recibido</button>`
+                : ""
+            }
+          </td>
+        </tr>
+      `;
+    });
+
+    // 4. Cerramos las etiquetas de la tabla
+    html += `
+        </tbody>
+      </table>
+    `;
+
+    // 5. Inyectamos en el DOM
+    document.getElementById("contenido").innerHTML = html;
+
+  } catch (error) {
+    console.error(error);
+    alert("Error al cargar compras");
+  }
+}
+
+async function marcarEnviado(id) {
+    await fetch(`http://localhost:8080/api/compras/${id}/enviar`, {
+        method: "PUT"
+    });
+    await mostrarCompras();
+}
+
+async function marcarRecibido(id) {
+    await fetch(`http://localhost:8080/api/compras/${id}/recibir`, {
+        method: "PUT"
+    });
+    await mostrarCompras();
+}
+
+
+async function mostrarPromociones() {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                "http://localhost:8080/api/promociones"
+            );
+
+        const promociones =
+            await respuesta.json();
+
+        let html = `
+
+            <h2>
+                Promociones
+            </h2>
 
             <table>
 
                 <tr>
+
                     <th>ID</th>
-                    <th>Usuario</th>
-                    <th>Total</th>
+
+                    <th>Nombre</th>
+
+                    <th>Producto</th>
+
+                    <th>Tipo</th>
+
+                    <th>Valor</th>
+
                     <th>Estado</th>
-                    <th>Fecha</th>
+
+                    <th>Acciones</th>
                 </tr>
         `;
 
-    compras.forEach((compra) => {
-      let estado = "";
+        promociones.forEach(promo => {
 
-      switch (compra.estado) {
-        case 1:
-          estado = "Pagado";
-          break;
+            let valorMostrar = "";
 
-        case 2:
-          estado = "Enviado";
-          break;
+            switch(promo.tipo){
 
-        case 3:
-          estado = "Recibido";
-          break;
+                case "PORCENTAJE":
 
-        default:
-          estado = "Desconocido";
-      }
+                    valorMostrar =
+                        promo.valor + "%";
 
-      html += `
+                    break;
+
+                case "MONTO":
+
+                    valorMostrar =
+                        "S/ " + promo.valor;
+
+                    break;
+
+                case "DOSXUNO":
+
+                    valorMostrar =
+                        "2x1";
+
+                    break;
+            }
+
+            html += `
 
                 <tr>
 
                     <td>
-                        ${compra.id}
+                        ${promo.id}
                     </td>
 
                     <td>
-                        ${compra.usuario.nombre}
+                        ${promo.nombre}
                     </td>
 
                     <td>
-                        S/ ${compra.total.toFixed(2)}
+                        ${promo.producto.nombre}
                     </td>
 
                     <td>
-                        ${estado}
+                        ${promo.tipo}
                     </td>
 
                     <td>
-                        ${new Date(compra.fecha).toLocaleString()}
+                        ${valorMostrar}
                     </td>
-<button onclick="marcarEnviado(id)">
-    Enviar
-</button>
 
-<button onclick="marcarRecibido(id)">
-    Recibido
-</button>
+                    <td>
+                        ${
+                            promo.activa
+                            ? "Activa"
+                            : "Inactiva"
+                        }
+                    </td>
+                    <td>
+
+                    <button
+                    onclick="eliminarPromocion(${promo.id})">
+
+                      Eliminar
+
+                    </button>
+
+                    </td>
                 </tr>
             `;
-    });
+        });
 
-    html += `
+        html += `
             </table>
         `;
 
-    document.getElementById("contenido").innerHTML = html;
-  } catch (error) {
-    console.error(error);
+        document.getElementById(
+            "contenido"
+        ).innerHTML = html;
 
-    alert("Error al cargar compras");
-  }
+    } catch(error){
+
+        console.error(error);
+
+        alert(
+            "Error al cargar promociones"
+        );
+    }
+}
+
+async function eliminarPromocion(id){
+
+    if(!confirm("¿Eliminar promoción?")){
+        return;
+    }
+
+    await fetch(
+        `http://localhost:8080/api/promociones/${id}`,
+        {
+            method:"DELETE"
+        }
+    );
+
+    mostrarPromociones();
 }
 
 function abrirModalMarca() {

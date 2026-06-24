@@ -94,6 +94,8 @@ public class CompraController {
 
                 compra.setTotal(totalFinal);
 
+                compra.setEstado(1); // PAGADO
+
                 compra = compraRepository.save(compra);
 
                 for (Carrito item : carrito) {
@@ -130,8 +132,8 @@ public class CompraController {
                 return compra;
         }
 
-        @PutMapping("/{id}/pagar")
-        public Compra pagarCompra(
+        @PutMapping("/{id}/enviar")
+        public Compra enviarCompra(
                         @PathVariable Long id) {
 
                 Compra compra = compraRepository.findById(id)
@@ -142,8 +144,8 @@ public class CompraController {
                 return compraRepository.save(compra);
         }
 
-        @PutMapping("/{id}/enviar")
-        public Compra enviarCompra(
+        @PutMapping("/{id}/recibir")
+        public Compra recibirCompra(
                         @PathVariable Long id) {
 
                 Compra compra = compraRepository.findById(id)

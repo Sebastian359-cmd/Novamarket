@@ -90,76 +90,147 @@ function cargarProductos() {
 }
 
 function renderProductos(lista) {
-  // Contenedor donde van las cards
-  const container = document.getElementById("productosContainer");
+
+  const container =
+      document.getElementById(
+          "productosContainer"
+      );
 
   if (!container) return;
 
-  // Limpiar contenedor
   container.innerHTML = "";
 
   if (lista.length === 0) {
+
     container.innerHTML = `
-            <div style="text-align:center; padding:40px; color:gray;">
-                No se encontraron productos.
-            </div>
-        `;
+      <div style="
+          text-align:center;
+          padding:40px;
+          color:gray;
+      ">
+          No se encontraron productos.
+      </div>
+    `;
 
     return;
   }
 
   lista.forEach((p) => {
-    const card = document.createElement("div");
 
-    card.classList.add("producto-card");
+    const card =
+        document.createElement("div");
 
-    const imagen = p.imageUrl || "../img/default.png";
+    card.classList.add(
+        "producto-card"
+    );
+
+    const imagen =
+        p.imageUrl ||
+        "../img/default.png";
+
+    let precioHTML = "";
+
+    if (
+        p.precioFinal &&
+        p.precioFinal < p.precio
+    ) {
+
+      precioHTML = `
+
+        <p class="precio-antiguo">
+            S/ ${p.precio.toFixed(2)}
+        </p>
+
+        <p class="precio-promocion">
+            S/ ${p.precioFinal.toFixed(2)}
+        </p>
+
+      `;
+
+    } else {
+
+      precioHTML = `
+
+        <p class="precio">
+            S/ ${p.precio.toFixed(2)}
+        </p>
+
+      `;
+    }
 
     card.innerHTML = `
-            <span class="tag-esquina">
-                ${p.categoria ? p.categoria.nombre : "General"}
-            </span>
 
-            <div class="card-imagen">
-                <img src="${imagen}" alt="${p.nombre}">
-            </div>
+      <span class="tag-esquina">
+          ${p.categoria
+              ? p.categoria.nombre
+              : "General"}
+      </span>
 
-            <div class="card-info">
+      <div class="card-imagen">
 
-                <div class="card-tags">
-                    <span class="tag-marca">
-                        ${p.marca ? p.marca.nombre : "Sin marca"}
-                    </span>
-                </div>
+          <img
+              src="${imagen}"
+              alt="${p.nombre}"
+          >
 
-                <h3>${p.nombre}</h3>
+      </div>
 
-                <div class="card-bottom">
+      <div class="card-info">
 
-                    <div class="info-extra">
-                        <p class="precio">
-                            S/ ${p.precio.toFixed(2)}
-                        </p>
+          <div class="card-tags">
 
-                        <p class="stock">
-                            Stock: ${p.stock}
-                        </p>
-                    </div>
+              <span class="tag-marca">
 
-                    <button class="btn-agregar"
-    onclick="event.stopPropagation();
-             agregarAlCarrito(${p.id})">
+                  ${p.marca
+                      ? p.marca.nombre
+                      : "Sin marca"}
 
-    Agregar
-</button>
+              </span>
 
-                </div>
-            </div>
-        `;
+          </div>
 
-    card.addEventListener("click", () => verDetalle(p));
+          <h3>
+              ${p.nombre}
+          </h3>
+
+          <div class="card-bottom">
+
+              <div class="info-extra">
+
+                  ${precioHTML}
+
+                  <p class="stock">
+
+                      Stock: ${p.stock}
+
+                  </p>
+
+              </div>
+
+              <button
+                  class="btn-agregar"
+                  onclick="
+                    event.stopPropagation();
+                    agregarAlCarrito(${p.id})
+                  "
+              >
+
+                  Agregar
+
+              </button>
+
+          </div>
+
+      </div>
+    `;
+
+    card.addEventListener(
+        "click",
+        () => verDetalle(p)
+    );
 
     container.appendChild(card);
+
   });
 }
 
@@ -198,15 +269,15 @@ function verDetalle(p) {
 
                     <div class="mb-3">
 
-                        <span class="text-muted text-decoration-line-through small">
-                            S/ ${precioViejo}
-                        </span>
+                        <p class="precio-antiguo">
+                                    S/ ${p.precio.toFixed(2)}
+                                    </p>
 
                         <br>
 
-                        <span class="text-danger h2 fw-bold">
-                            S/ ${p.precio.toFixed(2)}
-                        </span>
+                        <p class="precio-oferta">
+                                S/ ${p.precioFinal.toFixed(2)}
+                                    </p>
 
                     </div>
 
