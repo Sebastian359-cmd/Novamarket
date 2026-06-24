@@ -1,6 +1,31 @@
-let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+let carrito = [];
+let totalCalculado = null;
 
 const contenedor = document.getElementById("contenidoCarrito");
+
+async function cargarCarrito() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    carrito = [];
+
+    renderCarrito();
+
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
+
+    carrito = await respuesta.json();
+
+    renderCarrito();
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 function renderCarrito() {
   if (!contenedor) return;
@@ -38,7 +63,7 @@ function renderCarrito() {
   let htmlProductos = "";
 
   carrito.forEach((p, index) => {
-    const subtotal = p.precio * p.cantidad;
+    const subtotal = p.producto.precio * p.cantidad;
 
     total += subtotal;
 
@@ -46,17 +71,17 @@ function renderCarrito() {
 
             <div class="producto-carrito">
 
-                <img src="${p.imageUrl}"
-                     alt="${p.nombre}">
+                <img src="${p.producto.imageUrl}" 
+                alt="${p.producto.nombre}">
 
                 <div class="info-producto">
 
                     <h3>
-                        ${p.nombre}
+                        ${p.producto.nombre}
                     </h3>
 
                     <p class="precio">
-                        S/ ${p.precio.toFixed(2)}
+                        S/ ${p.producto.precio.toFixed(2)}
                     </p>
 
                     <div class="cantidad">
@@ -171,49 +196,123 @@ function renderCarrito() {
   actualizarContador();
 }
 
-function aumentarCantidad(index) {
-  carrito[index].cantidad++;
+async function aumentarCantidad(index) {
 
-  guardar();
+    const item = carrito[index];
+
+    await fetch(
+        `http://localhost:8080/api/carrito/${item.id}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type":
+                    "application/json"
+            },
+            body: JSON.stringify({
+                cantidad:
+                    item.cantidad + 1
+            })
+        }
+    );
+
+    cargarCarrito();
 }
 
-function disminuirCantidad(index) {
-  if (carrito[index].cantidad > 1) {
-    carrito[index].cantidad--;
-  } else {
-    carrito.splice(index, 1);
-  }
+async function disminuirCantidad(index) {
 
-  guardar();
+    const item = carrito[index];
+
+    if(item.cantidad > 1){
+
+        await fetch(
+            `http://localhost:8080/api/carrito/${item.id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    cantidad:
+                        item.cantidad - 1
+                })
+            }
+        );
+
+    }else{
+
+        await fetch(
+            `http://localhost:8080/api/carrito/${item.id}`,
+            {
+                method: "DELETE"
+            }
+        );
+    }
+
+    cargarCarrito();
 }
 
-function eliminarProducto(index) {
-  carrito.splice(index, 1);
+async function eliminarProducto(index) {
 
-  guardar();
+    const item = carrito[index];
+
+    await fetch(
+        `http://localhost:8080/api/carrito/${item.id}`,
+        {
+            method: "DELETE"
+        }
+    );
+
+    cargarCarrito();
 }
 
-function guardar() {
-  localStorage.setItem("carrito", JSON.stringify(carrito));
+async function actualizarContador() {
 
-  renderCarrito();
+    const contador =
+        document.querySelector(
+            ".contador-carrito"
+        );
+
+    if (!contador) return;
+
+    const usuario =
+        JSON.parse(
+            localStorage.getItem("usuario")
+        );
+
+    if (!usuario) {
+
+        contador.innerHTML = 0;
+
+        return;
+    }
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `http://localhost:8080/api/carrito/${usuario.id}`
+            );
+
+        const carrito =
+            await respuesta.json();
+
+        let total = 0;
+
+        carrito.forEach(item => {
+
+            total += item.cantidad;
+
+        });
+
+        contador.innerHTML = total;
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
 }
-
-function actualizarContador() {
-  const contador = document.querySelector(".contador-carrito");
-
-  if (!contador) return;
-
-  let total = 0;
-
-  carrito.forEach((item) => {
-    total += item.cantidad;
-  });
-
-  contador.innerHTML = total;
-}
-
-renderCarrito();
 
 async function calcularTotal(totalBase) {
   const metodo = document.getElementById("metodoPago").value;
@@ -234,12 +333,9 @@ async function calcularTotal(totalBase) {
 
     const resultado = await response.json();
 
-    // 🔥 GUARDAS EL VALOR
     totalCalculado = resultado.total;
 
-    document.getElementById("totalFinal").innerHTML =
-      `S/ ${resultado.total}`;
-
+    document.getElementById("totalFinal").innerHTML = `S/ ${resultado.total}`;
   } catch (error) {
     console.log(error);
   }
@@ -247,31 +343,71 @@ async function calcularTotal(totalBase) {
 
 async function finalizarCompra(totalBase) {
 
-  const usuario = JSON.parse(localStorage.getItem("usuario"));
+    const usuario =
+        JSON.parse(
+            localStorage.getItem("usuario")
+        );
 
-  if (!usuario) {
-    mostrarLoginRequerido();
-    return;
-  }
+    if (!usuario) {
 
-  const metodo = document.getElementById("metodoPago").value;
-  const envio = document.getElementById("tipoEnvio").value;
+        mostrarLoginRequerido();
 
-  const totalFinal = totalCalculado || totalBase;
+        return;
+    }
 
-  showCheckout(
-    usuario,
-    metodo,
-    envio,
-    totalFinal
-  );
+    try {
 
-  carrito = [];
-  localStorage.setItem("carrito", JSON.stringify(carrito));
-  renderCarrito();
+        const respuesta = await fetch(
+    "http://localhost:8080/api/compras/finalizar",
+    {
+        method: "POST",
 
-  totalCalculado = 0;
+        headers: {
+            "Content-Type":
+                "application/json"
+        },
+
+        body: JSON.stringify({
+
+            usuarioId: usuario.id,
+
+            metodo: metodo,
+
+            envio: envio
+        })
+    }
+);
+
+        if(!respuesta.ok){
+
+            throw new Error(
+                "Error al finalizar compra"
+            );
+        }
+
+        const compra =
+            await respuesta.json();
+
+        alert(
+            `Compra realizada correctamente.
+ID Compra: ${compra.id}
+Total: S/ ${compra.total}`
+        );
+
+        totalCalculado = null;
+
+        await cargarCarrito();
+
+    } catch(error){
+
+        console.error(error);
+
+        alert(
+            "No se pudo finalizar la compra"
+        );
+    }
 }
+
 window.abrirRegistro = function () {
   const modal = document.getElementById("modalRegistro");
 
@@ -287,3 +423,5 @@ window.abrirLogin = function () {
 
   modal.style.display = "flex";
 };
+
+cargarCarrito();

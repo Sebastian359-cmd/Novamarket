@@ -24,10 +24,10 @@ public class Compra {
 
     public Compra() {
 
-        this.fecha = LocalDateTime.now();
+    this.fecha = LocalDateTime.now();
 
-        this.estado = 1;
-    }
+    this.estado = 1; 
+}
 
     public Long getId() {
         return id;

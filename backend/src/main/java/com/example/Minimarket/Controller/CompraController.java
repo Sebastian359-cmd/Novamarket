@@ -2,7 +2,10 @@ package com.example.Minimarket.Controller;
 
 import com.example.Minimarket.Repository.*;
 import com.example.Minimarket.Tablas.*;
+import com.example.Minimarket.Factory.MetodoPago;
+import com.example.Minimarket.Factory.MetodoPagoFactory;
 
+import com.example.Minimarket.Decorator.*;
 import com.example.Minimarket.DTO.CompraRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,93 +18,140 @@ import java.util.List;
 @CrossOrigin("*")
 public class CompraController {
 
-    @Autowired
-    private CompraRepository compraRepository;
+        @Autowired
+        private CompraRepository compraRepository;
 
-    @Autowired
-    private DetalleCompraRepository detalleCompraRepository;
+        @Autowired
+        private DetalleCompraRepository detalleCompraRepository;
 
-    @Autowired
-    private CarritoRepository carritoRepository;
+        @Autowired
+        private CarritoRepository carritoRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+        @Autowired
+        private UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private ProductoRepository productoRepository;
+        @Autowired
+        private ProductoRepository productoRepository;
 
-    @PostMapping("/finalizar")
-    public Compra finalizarCompra(
-            @RequestBody CompraRequest request
-    ) {
+        @GetMapping
+        public List<Compra> listarCompras() {
 
-        Usuario usuario =
-                usuarioRepository.findById(
-                        request.getUsuarioId()
-                ).get();
-
-        List<Carrito> carrito =
-                carritoRepository.findByUsuarioId(
-                        usuario.getId()
-                );
-
-        double total = 0;
-
-        for (Carrito item : carrito) {
-
-            total +=
-                    item.getProducto().getPrecio()
-                            * item.getCantidad();
+                return compraRepository.findAll();
         }
 
-        Compra compra = new Compra();
+        @PostMapping("/finalizar")
+        public Compra finalizarCompra(
+                        @RequestBody CompraRequest request) {
 
-        compra.setUsuario(usuario);
+                Usuario usuario = usuarioRepository.findById(
+                                request.getUsuarioId()).get();
 
-        compra.setTotal(total);
+                List<Carrito> carrito = carritoRepository.findByUsuarioIdOrderByIdAsc(
+                                usuario.getId());
 
-        compra = compraRepository.save(compra);
+                double totalProductos = 0;
 
-        for (Carrito item : carrito) {
+                for (Carrito item : carrito) {
 
-            DetalleCompra detalle =
-                    new DetalleCompra();
+                        totalProductos += item.getProducto().getPrecio()
+                                        * item.getCantidad();
+                }
 
-            detalle.setCompra(compra);
+                Pedido pedido = new PedidoBase(
+                                totalProductos);
 
-            detalle.setProducto(
-                    item.getProducto()
-            );
+                switch (request.getEnvio()) {
 
-            detalle.setCantidad(
-                    item.getCantidad()
-            );
+                        case "normal":
 
-            detalle.setPrecio_unitario(
-                    item.getProducto().getPrecio()
-            );
+                                pedido = new EnvioNormalDecorator(
+                                                pedido);
+                                break;
 
-            detalleCompraRepository.save(
-                    detalle
-            );
+                        case "express":
 
-            Producto producto =
-                    item.getProducto();
+                                pedido = new EnvioExpressDecorator(
+                                                pedido);
+                                break;
 
-            producto.setStock(
-                    producto.getStock()
-                            - item.getCantidad()
-            );
+                        default:
 
-            productoRepository.save(
-                    producto
-            );
+                                pedido = new RecojoTiendaDecorator(
+                                                pedido);
+                }
+
+                double totalConEnvio = pedido.obtenerTotal();
+
+                MetodoPago metodo = MetodoPagoFactory.crearMetodo(
+                                request.getMetodo());
+
+                double totalFinal = metodo.pagar(
+                                totalConEnvio);
+
+                Compra compra = new Compra();
+
+                compra.setUsuario(usuario);
+
+                compra.setTotal(totalFinal);
+
+                compra = compraRepository.save(compra);
+
+                for (Carrito item : carrito) {
+
+                        DetalleCompra detalle = new DetalleCompra();
+
+                        detalle.setCompra(compra);
+
+                        detalle.setProducto(
+                                        item.getProducto());
+
+                        detalle.setCantidad(
+                                        item.getCantidad());
+
+                        detalle.setPrecio_unitario(
+                                        item.getProducto().getPrecio());
+
+                        detalleCompraRepository.save(
+                                        detalle);
+
+                        Producto producto = item.getProducto();
+
+                        producto.setStock(
+                                        producto.getStock()
+                                                        - item.getCantidad());
+
+                        productoRepository.save(
+                                        producto);
+                }
+
+                carritoRepository.deleteByUsuarioId(
+                                usuario.getId());
+
+                return compra;
         }
 
-        carritoRepository.deleteByUsuarioId(
-                usuario.getId()
-        );
+        @PutMapping("/{id}/pagar")
+        public Compra pagarCompra(
+                        @PathVariable Long id) {
 
-        return compra;
-    }
+                Compra compra = compraRepository.findById(id)
+                                .orElseThrow();
+
+                compra.setEstado(2);
+
+                return compraRepository.save(compra);
+        }
+
+        @PutMapping("/{id}/enviar")
+        public Compra enviarCompra(
+                        @PathVariable Long id) {
+
+                Compra compra = compraRepository.findById(id)
+                                .orElseThrow();
+
+                compra.setEstado(3);
+
+                return compraRepository.save(compra);
+        }
+
 }

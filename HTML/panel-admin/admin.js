@@ -87,12 +87,6 @@ function mostrarUsuarios() {
     `;
 }
 
-function mostrarCompras() {
-  document.getElementById("contenido").innerHTML = `
-        <h1>Compras</h1>
-    `;
-}
-
 async function mostrarProductos() {
   const respuesta = await fetch("http://localhost:8080/api/productos");
 
@@ -341,18 +335,12 @@ async function eliminarProducto(id) {
 }
 
 async function mostrarUsuarios() {
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/usuarios");
 
-    try {
+    const usuarios = await respuesta.json();
 
-        const respuesta =
-            await fetch(
-                "http://localhost:8080/api/usuarios"
-            );
-
-        const usuarios =
-            await respuesta.json();
-
-        let html = `
+    let html = `
             <h2>Usuarios</h2>
 
             <table>
@@ -365,9 +353,8 @@ async function mostrarUsuarios() {
                 </tr>
         `;
 
-        usuarios.forEach(usuario => {
-
-            html += `
+    usuarios.forEach((usuario) => {
+      html += `
                 <tr>
 
                     <td>${usuario.id}</td>
@@ -380,22 +367,103 @@ async function mostrarUsuarios() {
 
                 </tr>
             `;
-        });
+    });
 
-        html += `</table>`;
+    html += `</table>`;
 
-        document.getElementById(
-            "contenido"
-        ).innerHTML = html;
+    document.getElementById("contenido").innerHTML = html;
+  } catch (error) {
+    console.error(error);
 
-    } catch (error) {
+    alert("Error al cargar usuarios");
+  }
+}
 
-        console.error(error);
+async function mostrarCompras() {
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/compras");
 
-        alert(
-            "Error al cargar usuarios"
-        );
-    }
+    const compras = await respuesta.json();
+
+    let html = `
+
+            <h2>Compras</h2>
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+        `;
+
+    compras.forEach((compra) => {
+      let estado = "";
+
+      switch (compra.estado) {
+        case 1:
+          estado = "Pagado";
+          break;
+
+        case 2:
+          estado = "Enviado";
+          break;
+
+        case 3:
+          estado = "Recibido";
+          break;
+
+        default:
+          estado = "Desconocido";
+      }
+
+      html += `
+
+                <tr>
+
+                    <td>
+                        ${compra.id}
+                    </td>
+
+                    <td>
+                        ${compra.usuario.nombre}
+                    </td>
+
+                    <td>
+                        S/ ${compra.total.toFixed(2)}
+                    </td>
+
+                    <td>
+                        ${estado}
+                    </td>
+
+                    <td>
+                        ${new Date(compra.fecha).toLocaleString()}
+                    </td>
+<button onclick="marcarEnviado(id)">
+    Enviar
+</button>
+
+<button onclick="marcarRecibido(id)">
+    Recibido
+</button>
+                </tr>
+            `;
+    });
+
+    html += `
+            </table>
+        `;
+
+    document.getElementById("contenido").innerHTML = html;
+  } catch (error) {
+    console.error(error);
+
+    alert("Error al cargar compras");
+  }
 }
 
 function abrirModalMarca() {
