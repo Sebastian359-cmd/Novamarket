@@ -1,5 +1,6 @@
 const API = "http://localhost:8080/api/productos";
 let productos = [];
+const cantidades = {};
 
 document.addEventListener("DOMContentLoaded", () => {
   cargarProductos();
@@ -161,28 +162,26 @@ function renderProductos(lista) {
 
     const imagen = p.imageUrl || "../img/default.png";
 
+    if (!cantidades[p.id]) {
+      cantidades[p.id] = 1;
+    }
+
     let precioHTML = "";
 
     if (p.precioFinal && p.precioFinal < p.precio) {
       precioHTML = `
 
-        <p class="precio-antiguo">
-            S/ ${p.precio.toFixed(2)}
-        </p>
+        <p class="precio-antiguo"> S/ ${p.precio.toFixed(2)} </p>
 
-        <p class="precio-promocion">
-            S/ ${p.precioFinal.toFixed(2)}
-        </p>
+        <p class="precio-promocion"> S/ ${p.precioFinal.toFixed(2)} </p>
 
       `;
     } else {
       precioHTML = `
-
-        <p class="precio">
+      <p class="precio">
             S/ ${p.precio.toFixed(2)}
         </p>
-
-      `;
+        `;
     }
 
     card.innerHTML = `
@@ -193,10 +192,7 @@ function renderProductos(lista) {
 
       <div class="card-imagen">
 
-          <img
-              src="${imagen}"
-              alt="${p.nombre}"
-          >
+          <img src="${imagen}" alt="${p.nombre}">
 
       </div>
 
@@ -204,11 +200,7 @@ function renderProductos(lista) {
 
           <div class="card-tags">
 
-              <span class="tag-marca">
-
-                  ${p.marca ? p.marca.nombre : "Sin marca"}
-
-              </span>
+              <span class="tag-marca"> ${p.marca ? p.marca.nombre : "Sin marca"}</span>
 
           </div>
 
@@ -222,28 +214,50 @@ function renderProductos(lista) {
 
                   ${precioHTML}
 
-                  <p class="stock">
+                  <p class="stock"> Stock: ${p.stock} </p>
 
-                      Stock: ${p.stock}
+                        </div>
+                        <div class="acciones-producto">
+              
+                        <div class="selector-cantidad">
+                            <button
+                                onclick="
+                                    event.stopPropagation();
+                                    cambiarCantidad(-1, ${p.id});
+                                "
+                            >
+                                -
+                            </button>
 
-                  </p>
+                            <span id="cantidad-${p.id}">
+                                ${cantidades[p.id]}
+                            </span>
 
-              </div>
+                            <button
+                                onclick="
+                                    event.stopPropagation();
+                                    cambiarCantidad(1, ${p.id});
+                                "
+                            >
+                                +
+                            </button>
 
-              <button
-                  class="btn-agregar"
-                  onclick="
-                    event.stopPropagation();
-                    agregarAlCarrito(${p.id})
-                  "
-              >
+                        </div>
 
-                  Agregar
-
-              </button>
-
+                        <button
+                            class="btn-agregar"
+                            onclick="
+                                event.stopPropagation();
+                                agregarAlCarrito(
+                                    ${p.id},
+                                    cantidades[${p.id}]
+                                );
+                            "
+                        >
+                            Agregar
+                        </button>
           </div>
-
+          </div>
       </div>
     `;
 
@@ -306,25 +320,45 @@ function verDetalle(p) {
 
                     <div class="mb-4">
 
-                        <label class="small fw-bold d-block mb-1">
+                        <label class="small fw-bold d-block mb-2">
                             Cantidad
                         </label>
 
-                        <select class="form-select form-select-sm w-50">
-                            <option value="1">1 unidad</option>
-                            <option value="2">2 unidades</option>
-                            <option value="3">3 unidades</option>
-                        </select>
+                        <div class="selector-cantidad">
+
+                            <button
+                                type="button"
+                                onclick="cambiarCantidad(-1)">
+                                -
+                            </button>
+
+                            <input
+                                type="text"
+                                id="cantidadProducto"
+                                value="1"
+                                readonly>
+
+                            <button
+                                type="button"
+                                onclick="cambiarCantidad(1)">
+                                +
+                            </button>
+
+                        </div>
 
                     </div>
 
                     <button
-    class="btn btn-dark w-100 rounded-0 py-2 mb-4"
+                        class="btn btn-dark w-100 rounded-0 py-2 mb-4"
+                        onclick="agregarAlCarrito(
+                            ${p.id},
+                            parseInt(document.getElementById('cantidadProducto').value)
+                        )">
 
-    onclick="agregarAlCarrito(${p.id})">
+                        Agregar al carrito
 
-    Agregar al carrito
-</button>
+                    </button>
+
 
                     <div class="border-top pt-3">
 
@@ -357,7 +391,38 @@ function verDetalle(p) {
   myModal.show();
 }
 
-async function agregarAlCarrito(idProducto) {
+function cambiarCantidad(valor, idProducto = null) {
+  if (idProducto != null) {
+    if (!cantidades[idProducto]) {
+      cantidades[idProducto] = 1;
+    }
+
+    cantidades[idProducto] += valor;
+
+    if (cantidades[idProducto] < 1) {
+      cantidades[idProducto] = 1;
+    }
+
+    document.getElementById(`cantidad-${idProducto}`).innerText =
+      cantidades[idProducto];
+
+    return;
+  }
+
+  const input = document.getElementById("cantidadProducto");
+
+  let cantidad = parseInt(input.value);
+
+  cantidad += valor;
+
+  if (cantidad < 1) {
+    cantidad = 1;
+  }
+
+  input.value = cantidad;
+}
+
+async function agregarAlCarrito(idProducto, cantidad = 1) {
   const usuario = JSON.parse(localStorage.getItem("usuario"));
 
   if (!usuario) {
@@ -382,7 +447,7 @@ async function agregarAlCarrito(idProducto) {
           id: idProducto,
         },
 
-        cantidad: 1,
+        cantidad: cantidad,
       }),
     });
 

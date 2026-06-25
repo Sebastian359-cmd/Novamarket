@@ -1,4 +1,6 @@
-async function login() {
+async function login(event) {
+
+    event.preventDefault();
   const correo = document.getElementById("correoLogin").value;
   const password = document.getElementById("passwordLogin").value;
   const mensaje = document.getElementById("mensaje");
@@ -19,14 +21,18 @@ async function login() {
 
     localStorage.setItem("usuario", JSON.stringify(usuario));
 
-    showToast("Bienvenido " + usuario.nombre);
-
     setTimeout(() => {
       if (usuario.rol === "ADMIN") {
         window.location.href = "panel-admin/admin.html";
       } else {
-        renderAuth();
-        cerrarLogin();
+        if (typeof renderAuth === "function") {
+          renderAuth();
+        }
+
+        if (typeof cerrarLogin === "function") {
+          cerrarLogin();
+        }
+
         showToast("Bienvenido " + usuario.nombre);
       }
     }, 800);
@@ -36,7 +42,10 @@ async function login() {
   }
 }
 
-async function registrar() {
+async function registrar(event) {
+  // Evita que el formulario recargue la página al hacer submit
+  event.preventDefault();
+
   const nombre = document.getElementById("nombreRegistro").value;
   const correo = document.getElementById("correoRegistro").value;
   const password = document.getElementById("passwordRegistro").value;
@@ -65,7 +74,6 @@ async function registrar() {
 
     showToast("Registro exitoso. Bienvenido " + usuario.nombre);
 
-    // opcional: actualizar navbar sin recargar
     if (typeof renderAuth === "function") {
       renderAuth();
     }
@@ -74,5 +82,6 @@ async function registrar() {
     mensaje.textContent = "Error de conexión";
   }
 }
+
 window.login = login;
 window.registrar = registrar;

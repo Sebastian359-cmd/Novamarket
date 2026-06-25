@@ -8,7 +8,6 @@ import com.example.Minimarket.Tablas.Producto;
 import com.example.Minimarket.Tablas.Promocion;
 import com.example.Minimarket.Tablas.Usuario;
 import com.example.Minimarket.Repository.PromocionRepository;
-import com.example.Minimarket.Tablas.Promocion;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

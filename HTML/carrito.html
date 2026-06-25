@@ -39,38 +39,54 @@
     </header>
 
   <div class="modal" id="modalLogin">
-  <div class="modal-contenido">
+      <div class="modal-contenido">
+        <span class="cerrar" onclick="cerrarLogin()"> &times; </span>
 
-    <span class="cerrar" onclick="cerrarLogin()">&times;</span>
+        <h2>Iniciar Sesión</h2>
 
-    <h2>Iniciar sesión</h2>
+        <form id="formLogin" onsubmit="login(event)">
+          <input type="email" id="correoLogin" placeholder="Correo" required />
 
-    <input type="email" id="correoLogin" placeholder="Correo">
-    <input type="password" id="passwordLogin" placeholder="Contraseña">
+          <input
+            type="password"
+            id="passwordLogin"
+            placeholder="Contraseña"
+            required
+          />
 
-    <p id="mensaje"></p>
+          <p id="mensaje"></p>
 
-    <button onclick="login()">Entrar</button>
+          <button type="submit">Ingresar</button>
+        </form>
+      </div>
+    </div>
 
-  </div>
-</div>
-<div class="modal" id="modalRegistro">
-  <div class="modal-contenido">
+    <div class="modal" id="modalRegistro">
+      <div class="modal-contenido">
+        <span class="cerrar" onclick="cerrarRegistro()"> &times; </span>
 
-    <span class="cerrar" onclick="cerrarRegistro()">&times;</span>
+        <h2>Crear cuenta</h2>
 
-    <h2>Crear cuenta</h2>
+        <form id="formRegistro" onsubmit="registrar(event)">
+          <input type="text" id="nombreRegistro" placeholder="Nombre" required />
 
-    <input type="text" id="nombreRegistro" placeholder="Nombre">
-    <input type="email" id="correoRegistro" placeholder="Correo">
-    <input type="password" id="passwordRegistro" placeholder="Contraseña">
+          <input type="email" id="correoRegistro" placeholder="Correo" required />
 
-    <p id="mensajeRegistro"></p>
+          <input
+            type="password"
+            id="passwordRegistro"
+            placeholder="Contraseña"
+            required
+          />
 
-    <button onclick="registrar()">Registrarse</button>
+          <p id="mensajeRegistro"></p>
 
-  </div>
-</div>
+          <button type="submit">Registrarse</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
 
     <div id="checkout-overlay"></div>
     <div class="contenedor-carrito">

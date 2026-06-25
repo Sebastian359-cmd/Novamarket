@@ -67,13 +67,25 @@
           <div id="toast-container"></div>
           <h2>Iniciar sesión</h2>
 
-          <input type="email" id="correoLogin" placeholder="Correo" />
+          <form id="formLogin" onsubmit="login(event)">
+            <input
+              type="email"
+              id="correoLogin"
+              placeholder="Correo"
+              required
+            />
 
-          <input type="password" id="passwordLogin" placeholder="Contraseña" />
+            <input
+              type="password"
+              id="passwordLogin"
+              placeholder="Contraseña"
+              required
+            />
 
-          <p id="mensaje"></p>
+            <p id="mensaje"></p>
 
-          <button onclick="login()">Entrar</button>
+            <button type="submit">Entrar</button>
+          </form>
         </div>
       </div>
 
@@ -83,25 +95,34 @@
 
           <h2>Crear cuenta</h2>
 
-          <input type="text" id="nombreRegistro" placeholder="Nombre" />
+          <form id="formRegistro" onsubmit="registrar(event)">
+            <input
+              type="text"
+              id="nombreRegistro"
+              placeholder="Nombre"
+              required
+            />
 
-          <input type="email" id="correoRegistro" placeholder="Correo" />
+            <input
+              type="email"
+              id="correoRegistro"
+              placeholder="Correo"
+              required
+            />
 
-          <input
-            type="password"
-            id="passwordRegistro"
-            placeholder="Contraseña"
-          />
+            <input
+              type="password"
+              id="passwordRegistro"
+              placeholder="Contraseña"
+              required
+            />
 
-          <p id="mensajeRegistro"></p>
+            <p id="mensajeRegistro"></p>
 
-          <button onclick="registrar()">Registrarse</button>
+            <button type="submit">Registrarse</button>
+          </form>
         </div>
       </div>
-
-      <!-- =========================
-             HERO
-        ========================= -->
 
       <section class="portada">
         <!-- CARRUSEL -->
