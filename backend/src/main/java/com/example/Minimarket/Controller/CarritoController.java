@@ -5,7 +5,10 @@ import com.example.Minimarket.Repository.ProductoRepository;
 import com.example.Minimarket.Repository.UsuarioRepository;
 import com.example.Minimarket.Tablas.Carrito;
 import com.example.Minimarket.Tablas.Producto;
+import com.example.Minimarket.Tablas.Promocion;
 import com.example.Minimarket.Tablas.Usuario;
+import com.example.Minimarket.Repository.PromocionRepository;
+import com.example.Minimarket.Tablas.Promocion;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,64 +20,122 @@ import java.util.List;
 @CrossOrigin("*")
 public class CarritoController {
 
-    @Autowired
-    private CarritoRepository carritoRepository;
+        @Autowired
+        private PromocionRepository promocionRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+        @Autowired
+        private CarritoRepository carritoRepository;
 
-    @Autowired
-    private ProductoRepository productoRepository;
+        @Autowired
+        private UsuarioRepository usuarioRepository;
 
-    @PostMapping("/agregar")
-    public Carrito agregarProducto(
-            @RequestBody Carrito datos) {
+        @Autowired
+        private ProductoRepository productoRepository;
 
-        Usuario usuario = usuarioRepository.findById(
-                datos.getUsuario().getId()).get();
+        @PostMapping("/agregar")
+        public Carrito agregarProducto(@RequestBody Carrito datos) {
 
-        Producto producto = productoRepository.findById(
-                datos.getProducto().getId()).get();
+                Usuario usuario = usuarioRepository.findById(
+                                datos.getUsuario().getId()).get();
 
-        Carrito carrito = new Carrito();
+                Producto producto = productoRepository.findById(
+                                datos.getProducto().getId()).get();
 
-        carrito.setUsuario(usuario);
+                Carrito existente = carritoRepository.findByUsuarioIdAndProductoId(
+                                usuario.getId(),
+                                producto.getId());
 
-        carrito.setProducto(producto);
+                if (existente != null) {
+                        existente.setCantidad(
+                                        existente.getCantidad() + datos.getCantidad());
+                        return carritoRepository.save(existente);
+                }
 
-        carrito.setCantidad(
-                datos.getCantidad());
+                Carrito carrito = new Carrito();
+                carrito.setUsuario(usuario);
+                carrito.setProducto(producto);
+                carrito.setCantidad(datos.getCantidad());
 
-        return carritoRepository.save(carrito);
-    }
+                return carritoRepository.save(carrito);
+        }
 
-    @GetMapping("/{usuarioId}")
-    public List<Carrito> obtenerCarrito(
-            @PathVariable Long usuarioId) {
+        @GetMapping("/{usuarioId}")
+        public List<Carrito> obtenerCarrito(
+                        @PathVariable Long usuarioId) {
 
-        return carritoRepository
-        .findByUsuarioIdOrderByIdAsc(usuarioId);
-    }
+                List<Carrito> carrito = carritoRepository
+                                .findByUsuarioIdOrderByIdAsc(
+                                                usuarioId);
 
-    @PutMapping("/{id}")
-    public Carrito actualizarCantidad(
-            @PathVariable Long id,
-            @RequestBody Carrito datos) {
+                for (Carrito item : carrito) {
 
-        Carrito carrito = carritoRepository.findById(id)
-                .orElseThrow();
+                        Producto producto = item.getProducto();
 
-        carrito.setCantidad(
-                datos.getCantidad());
+                        Promocion promo = promocionRepository
+                                        .findByProductoIdAndActivaTrue(
+                                                        producto.getId());
 
-        return carritoRepository.save(
-                carrito);
-    }
+                        if (promo != null) {
 
-    @DeleteMapping("/{id}")
-    public void eliminarProducto(
-            @PathVariable Long id) {
+                                double precioFinal = producto.getPrecio();
 
-        carritoRepository.deleteById(id);
-    }
+                                switch (promo.getTipo()) {
+
+                                        case "PORCENTAJE":
+
+                                                precioFinal = producto.getPrecio()
+                                                                -
+                                                                (producto.getPrecio()
+                                                                                * promo.getValor()/ 100);
+
+                                                break;
+
+                                        case "MONTO":
+
+                                                precioFinal = Math.max(
+                                                                0.01,
+                                                                producto.getPrecio() - promo.getValor());
+
+                                                break;
+
+                                        case "DOSXUNO":
+
+                                                precioFinal = producto.getPrecio();
+
+                                                break;
+                                }
+
+                                producto.setPrecioFinal(
+                                                precioFinal);
+                        } else {
+
+                                producto.setPrecioFinal(
+                                                producto.getPrecio());
+                        }
+                }
+
+                return carrito;
+        }
+
+        @PutMapping("/{id}")
+        public Carrito actualizarCantidad(
+                        @PathVariable Long id,
+                        @RequestBody Carrito datos) {
+
+                Carrito carrito = carritoRepository.findById(id)
+                                .orElseThrow();
+
+                carrito.setCantidad(
+                                datos.getCantidad());
+
+                return carritoRepository.save(
+                                carrito);
+        }
+
+        @DeleteMapping("/{id}")
+        public void eliminarProducto(
+                        @PathVariable Long id) {
+
+                carritoRepository.deleteById(id);
+        }
 }

@@ -450,7 +450,6 @@ async function mostrarCompras() {
 
     // 5. Inyectamos en el DOM
     document.getElementById("contenido").innerHTML = html;
-
   } catch (error) {
     console.error(error);
     alert("Error al cargar compras");
@@ -458,87 +457,136 @@ async function mostrarCompras() {
 }
 
 async function marcarEnviado(id) {
-    await fetch(`http://localhost:8080/api/compras/${id}/enviar`, {
-        method: "PUT"
-    });
-    await mostrarCompras();
+  await fetch(`http://localhost:8080/api/compras/${id}/enviar`, {
+    method: "PUT",
+  });
+  await mostrarCompras();
 }
 
 async function marcarRecibido(id) {
-    await fetch(`http://localhost:8080/api/compras/${id}/recibir`, {
-        method: "PUT"
-    });
-    await mostrarCompras();
+  await fetch(`http://localhost:8080/api/compras/${id}/recibir`, {
+    method: "PUT",
+  });
+  await mostrarCompras();
 }
 
-
 async function mostrarPromociones() {
+  try {
+    const respuestaProductos = await fetch(
+      "http://localhost:8080/api/productos",
+    );
 
-    try {
+    window.productosPromo = await respuestaProductos.json();
 
-        const respuesta =
-            await fetch(
-                "http://localhost:8080/api/promociones"
-            );
+    const respuesta = await fetch("http://localhost:8080/api/promociones");
 
-        const promociones =
-            await respuesta.json();
+    const promociones = await respuesta.json();
 
-        let html = `
+    let html = `
 
-            <h2>
-                Promociones
-            </h2>
+    <h2>
+        Promociones
+    </h2>
 
-            <table>
+    <div class="mb-3">
 
-                <tr>
+        <input
+            type="text"
+            id="promoNombre"
+            placeholder="Nombre promoción"
+        >
 
-                    <th>ID</th>
+        <div style="position:relative;">
 
-                    <th>Nombre</th>
+        <input
+            type="text"
+            id="buscarProductoPromo"
+            placeholder="Buscar producto..."
+            onkeyup="filtrarProductosPromo()"
+        >
 
-                    <th>Producto</th>
+        <div
+            id="listaProductosPromo"
+            class="lista-productos-promo"
+        ></div>
 
-                    <th>Tipo</th>
+        </div>
 
-                    <th>Valor</th>
+        <input
+            type="hidden"
+            id="promoProducto"
+        >
 
-                    <th>Estado</th>
+        <select id="promoTipo">
 
-                    <th>Acciones</th>
-                </tr>
-        `;
+            <option value="PORCENTAJE">
+                Porcentaje
+            </option>
 
-        promociones.forEach(promo => {
+            <option value="MONTO">
+                Monto
+            </option>
 
-            let valorMostrar = "";
+            <option value="DOSXUNO">
+                2x1
+            </option>
 
-            switch(promo.tipo){
+        </select>
 
-                case "PORCENTAJE":
+        <input
+            type="number"
+            id="promoValor"
+            placeholder="Valor"
+        >
 
-                    valorMostrar =
-                        promo.valor + "%";
+        <button onclick="crearPromocion()">
+            Agregar Promoción
+        </button>
 
-                    break;
+    </div>
 
-                case "MONTO":
+    <table>
 
-                    valorMostrar =
-                        "S/ " + promo.valor;
+        <tr>
 
-                    break;
+            <th>ID</th>
 
-                case "DOSXUNO":
+            <th>Nombre</th>
 
-                    valorMostrar =
-                        "2x1";
+            <th>Producto</th>
 
-                    break;
-            }
+            <th>Tipo</th>
 
-            html += `
+            <th>Valor</th>
+
+            <th>Estado</th>
+
+            <th>Acciones</th>
+
+        </tr>
+`;
+
+    promociones.forEach((promo) => {
+      let valorMostrar = "";
+
+      switch (promo.tipo) {
+        case "PORCENTAJE":
+          valorMostrar = promo.valor + "%";
+
+          break;
+
+        case "MONTO":
+          valorMostrar = "S/ " + promo.valor;
+
+          break;
+
+        case "DOSXUNO":
+          valorMostrar = "2x1";
+
+          break;
+      }
+
+      html += `
 
                 <tr>
 
@@ -563,11 +611,7 @@ async function mostrarPromociones() {
                     </td>
 
                     <td>
-                        ${
-                            promo.activa
-                            ? "Activa"
-                            : "Inactiva"
-                        }
+                        ${promo.activa ? "Activa" : "Inactiva"}
                     </td>
                     <td>
 
@@ -581,40 +625,137 @@ async function mostrarPromociones() {
                     </td>
                 </tr>
             `;
-        });
+    });
 
-        html += `
+    html += `
             </table>
         `;
 
-        document.getElementById(
-            "contenido"
-        ).innerHTML = html;
+    document.getElementById("contenido").innerHTML = html;
+  } catch (error) {
+    console.error(error);
 
-    } catch(error){
-
-        console.error(error);
-
-        alert(
-            "Error al cargar promociones"
-        );
-    }
+    alert("Error al cargar promociones");
+  }
 }
 
-async function eliminarPromocion(id){
+function filtrarProductosPromo() {
+  const texto = document
+    .getElementById("buscarProductoPromo")
+    .value.toLowerCase();
 
-    if(!confirm("¿Eliminar promoción?")){
-        return;
+  const lista = document.getElementById("listaProductosPromo");
+
+  lista.innerHTML = "";
+
+  if (texto.length < 1) {
+    lista.style.display = "none";
+    return;
+  }
+
+  const resultados = productosPromo.filter((p) =>
+    p.nombre.toLowerCase().includes(texto),
+  );
+
+  if (resultados.length === 0) {
+    lista.style.display = "none";
+    return;
+  }
+
+  lista.style.display = "block";
+
+  resultados.forEach((producto) => {
+    const item = document.createElement("div");
+
+    item.className = "item-producto-promo";
+
+    item.textContent = producto.nombre;
+
+    item.onclick = () => {
+      seleccionarProductoPromo(producto.id, producto.nombre);
+    };
+
+    lista.appendChild(item);
+  });
+}
+
+function seleccionarProductoPromo(id, nombre) {
+  document.getElementById("promoProducto").value = id;
+
+  document.getElementById("buscarProductoPromo").value = nombre;
+
+  document.getElementById("listaProductosPromo").style.display = "none";
+
+  document.getElementById("listaProductosPromo").innerHTML = "";
+}
+
+async function crearPromocion() {
+  const nombre = document.getElementById("promoNombre").value;
+
+  const productoId = parseInt(document.getElementById("promoProducto").value);
+
+  const tipo = document.getElementById("promoTipo").value;
+
+  const valor = parseFloat(document.getElementById("promoValor").value);
+
+  if (!nombre || !productoId) {
+    alert("Complete los datos");
+    return;
+  }
+
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/promociones", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify({
+        nombre,
+
+        productoId,
+
+        tipo,
+
+        valor,
+      }),
+    });
+
+    if (!respuesta.ok) {
+      throw new Error();
     }
 
-    await fetch(
-        `http://localhost:8080/api/promociones/${id}`,
-        {
-            method:"DELETE"
-        }
-    );
+    alert("Promoción creada");
 
-    mostrarPromociones();
+    // Limpiar formulario
+    document.getElementById("promoNombre").value = "";
+
+    document.getElementById("promoProducto").value = "";
+
+    document.getElementById("buscarProductoPromo").value = "";
+
+    document.getElementById("promoValor").value = "";
+
+    // Recargar tabla automáticamente
+    await mostrarPromociones();
+  } catch (error) {
+    console.error(error);
+
+    alert("Error al crear promoción");
+  }
+}
+
+async function eliminarPromocion(id) {
+  if (!confirm("¿Eliminar promoción?")) {
+    return;
+  }
+
+  await fetch(`http://localhost:8080/api/promociones/${id}`, {
+    method: "DELETE",
+  });
+
+  mostrarPromociones();
 }
 
 function abrirModalMarca() {

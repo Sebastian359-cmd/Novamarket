@@ -19,7 +19,7 @@ public class PromocionController {
 
     @Autowired
     private PromocionRepository promocionRepository;
-
+        
     @Autowired
     private ProductoRepository productoRepository;
 
@@ -35,6 +35,10 @@ public class PromocionController {
 
         Producto producto = productoRepository.findById(
                 request.getProductoId()).orElseThrow();
+
+        if (request.getTipo().equals("MONTO") && request.getValor() >= producto.getPrecio()) {
+            throw new RuntimeException("El descuento no puede ser mayor al precio del producto");
+        }
 
         Promocion promocion = new Promocion();
 

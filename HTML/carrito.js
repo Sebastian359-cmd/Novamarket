@@ -63,7 +63,9 @@ function renderCarrito() {
   let htmlProductos = "";
 
   carrito.forEach((p, index) => {
-    const subtotal = p.producto.precio * p.cantidad;
+    const precioMostrar = p.producto.precioFinal ?? p.producto.precio;
+
+    const subtotal = precioMostrar * p.cantidad;
 
     total += subtotal;
 
@@ -81,8 +83,30 @@ function renderCarrito() {
                     </h3>
 
                     <p class="precio">
-                        S/ ${p.producto.precio.toFixed(2)}
-                    </p>
+
+    ${
+      p.producto.precioFinal && p.producto.precioFinal < p.producto.precio
+        ? `
+        <span style="
+            text-decoration:line-through;
+            color:red;
+        ">
+            S/ ${p.producto.precio.toFixed(2)}
+        </span>
+
+        <br>
+
+        <strong style="
+            color:#198754;
+            font-size:18px;
+        ">
+            S/ ${p.producto.precioFinal.toFixed(2)}
+        </strong>
+        `
+        : `S/ ${precioMostrar.toFixed(2)}`
+    }
+
+</p>
 
                     <div class="cantidad">
 
@@ -197,121 +221,83 @@ function renderCarrito() {
 }
 
 async function aumentarCantidad(index) {
+  const item = carrito[index];
 
-    const item = carrito[index];
+  await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      cantidad: item.cantidad + 1,
+    }),
+  });
 
-    await fetch(
-        `http://localhost:8080/api/carrito/${item.id}`,
-        {
-            method: "PUT",
-            headers: {
-                "Content-Type":
-                    "application/json"
-            },
-            body: JSON.stringify({
-                cantidad:
-                    item.cantidad + 1
-            })
-        }
-    );
-
-    cargarCarrito();
+  cargarCarrito();
 }
 
 async function disminuirCantidad(index) {
+  const item = carrito[index];
 
-    const item = carrito[index];
+  if (item.cantidad > 1) {
+    await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        cantidad: item.cantidad - 1,
+      }),
+    });
+  } else {
+    await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+      method: "DELETE",
+    });
+  }
 
-    if(item.cantidad > 1){
-
-        await fetch(
-            `http://localhost:8080/api/carrito/${item.id}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                },
-                body: JSON.stringify({
-                    cantidad:
-                        item.cantidad - 1
-                })
-            }
-        );
-
-    }else{
-
-        await fetch(
-            `http://localhost:8080/api/carrito/${item.id}`,
-            {
-                method: "DELETE"
-            }
-        );
-    }
-
-    cargarCarrito();
+  cargarCarrito();
 }
 
 async function eliminarProducto(index) {
+  const item = carrito[index];
 
-    const item = carrito[index];
+  await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+    method: "DELETE",
+  });
 
-    await fetch(
-        `http://localhost:8080/api/carrito/${item.id}`,
-        {
-            method: "DELETE"
-        }
-    );
-
-    cargarCarrito();
+  cargarCarrito();
 }
 
 async function actualizarContador() {
+  const contador = document.querySelector(".contador-carrito");
 
-    const contador =
-        document.querySelector(
-            ".contador-carrito"
-        );
+  if (!contador) return;
 
-    if (!contador) return;
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const usuario =
-        JSON.parse(
-            localStorage.getItem("usuario")
-        );
+  if (!usuario) {
+    contador.innerHTML = 0;
 
-    if (!usuario) {
+    return;
+  }
 
-        contador.innerHTML = 0;
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
 
-        return;
-    }
+    const carrito = await respuesta.json();
 
-    try {
+    let total = 0;
 
-        const respuesta =
-            await fetch(
-                `http://localhost:8080/api/carrito/${usuario.id}`
-            );
+    carrito.forEach((item) => {
+      total += item.cantidad;
+    });
 
-        const carrito =
-            await respuesta.json();
-
-        let total = 0;
-
-        carrito.forEach(item => {
-
-            total += item.cantidad;
-
-        });
-
-        contador.innerHTML = total;
-
-    } catch (error) {
-
-        console.error(error);
-
-    }
+    contador.innerHTML = total;
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 async function calcularTotal(totalBase) {
@@ -342,70 +328,58 @@ async function calcularTotal(totalBase) {
 }
 
 async function finalizarCompra(totalBase) {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const usuario =
-        JSON.parse(
-            localStorage.getItem("usuario")
-        );
+  if (!usuario) {
+    mostrarLoginRequerido();
 
-    if (!usuario) {
+    return;
+  }
 
-        mostrarLoginRequerido();
+  try {
+    const metodo = document.getElementById("metodoPago").value;
 
-        return;
-    }
+    const envio = document.getElementById("tipoEnvio").value;
 
-    try {
-
-        const respuesta = await fetch(
-    "http://localhost:8080/api/compras/finalizar",
-    {
+    const respuesta = await fetch(
+      "http://localhost:8080/api/compras/finalizar",
+      {
         method: "POST",
 
         headers: {
-            "Content-Type":
-                "application/json"
+          "Content-Type": "application/json",
         },
 
         body: JSON.stringify({
+          usuarioId: usuario.id,
 
-            usuarioId: usuario.id,
+          metodo: metodo,
 
-            metodo: metodo,
+          envio: envio,
+        }),
+      },
+    );
 
-            envio: envio
-        })
+    if (!respuesta.ok) {
+      throw new Error("Error al finalizar compra");
     }
-);
 
-        if(!respuesta.ok){
+    const compra = await respuesta.json();
 
-            throw new Error(
-                "Error al finalizar compra"
-            );
-        }
+    alert(
+      `Compra realizada correctamente.
+      ID Compra: ${compra.id}
+      Total: S/ ${compra.total}`,
+    );
 
-        const compra =
-            await respuesta.json();
+    totalCalculado = null;
 
-        alert(
-            `Compra realizada correctamente.
-ID Compra: ${compra.id}
-Total: S/ ${compra.total}`
-        );
+    await cargarCarrito();
+  } catch (error) {
+    console.error(error);
 
-        totalCalculado = null;
-
-        await cargarCarrito();
-
-    } catch(error){
-
-        console.error(error);
-
-        alert(
-            "No se pudo finalizar la compra"
-        );
-    }
+    alert("No se pudo finalizar la compra");
+  }
 }
 
 window.abrirRegistro = function () {

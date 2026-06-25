@@ -1,5 +1,7 @@
 package com.example.Minimarket.DTO;
 
+import com.example.Minimarket.Tablas.Categoria;
+import com.example.Minimarket.Tablas.Marca;
 import com.example.Minimarket.Tablas.Producto;
 
 public class ProductoResponse {
@@ -10,6 +12,8 @@ public class ProductoResponse {
     private Double precioFinal;
     private String imageUrl;
     private Integer stock;
+    private Marca marca;
+    private Categoria categoria;
 
     public ProductoResponse(
             Producto producto,
@@ -21,6 +25,8 @@ public class ProductoResponse {
         this.precioFinal = precioFinal;
         this.imageUrl = producto.getImageUrl();
         this.stock = producto.getStock();
+        this.marca = producto.getMarca();
+        this.categoria = producto.getCategoria();
     }
 
     public Long getId() {
@@ -33,6 +39,46 @@ public class ProductoResponse {
 
     public Double getPrecio() {
         return precio;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public void setPrecio(Double precio) {
+        this.precio = precio;
+    }
+
+    public void setPrecioFinal(Double precioFinal) {
+        this.precioFinal = precioFinal;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public void setStock(Integer stock) {
+        this.stock = stock;
+    }
+
+    public Marca getMarca() {
+        return marca;
+    }
+
+    public void setMarca(Marca marca) {
+        this.marca = marca;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
     }
 
     public Double getPrecioFinal() {

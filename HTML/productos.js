@@ -47,7 +47,7 @@ function aplicarFiltros() {
 
   const marcasSeleccionadas = [
     ...document.querySelectorAll(".marca:checked"),
-  ].map((cb) => cb.parentElement.textContent.trim().toLowerCase());
+  ].map((cb) => cb.dataset.marca);
 
   const filtrados = productos.filter((p) => {
     const nombreProducto = p.nombre.toLowerCase();
@@ -83,25 +83,64 @@ function cargarProductos() {
     .then((data) => {
       productos = data;
 
+      generarMarcas();
+
       renderProductos(productos);
     })
 
     .catch((err) => console.error("Error al cargar productos:", err));
 }
 
-function renderProductos(lista) {
+function generarMarcas() {
+  const contenedor = document.getElementById("contenedorMarcas");
 
-  const container =
-      document.getElementById(
-          "productosContainer"
-      );
+  if (!contenedor) return;
+
+  const marcasUnicas = [
+    ...new Set(productos.filter((p) => p.marca).map((p) => p.marca.nombre)),
+  ];
+
+  contenedor.innerHTML = "";
+
+  marcasUnicas.forEach((marca) => {
+    contenedor.innerHTML += `
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    class="marca"
+                    data-marca="${marca.toLowerCase()}"
+                >
+
+                ${marca}
+
+            </label>
+
+        `;
+  });
+
+  document.querySelectorAll(".marca").forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      document.querySelectorAll(".marca").forEach((cb) => {
+        if (cb !== this) {
+          cb.checked = false;
+        }
+      });
+
+      aplicarFiltros();
+    });
+  });
+}
+
+function renderProductos(lista) {
+  const container = document.getElementById("productosContainer");
 
   if (!container) return;
 
   container.innerHTML = "";
 
   if (lista.length === 0) {
-
     container.innerHTML = `
       <div style="
           text-align:center;
@@ -116,25 +155,15 @@ function renderProductos(lista) {
   }
 
   lista.forEach((p) => {
+    const card = document.createElement("div");
 
-    const card =
-        document.createElement("div");
+    card.classList.add("producto-card");
 
-    card.classList.add(
-        "producto-card"
-    );
-
-    const imagen =
-        p.imageUrl ||
-        "../img/default.png";
+    const imagen = p.imageUrl || "../img/default.png";
 
     let precioHTML = "";
 
-    if (
-        p.precioFinal &&
-        p.precioFinal < p.precio
-    ) {
-
+    if (p.precioFinal && p.precioFinal < p.precio) {
       precioHTML = `
 
         <p class="precio-antiguo">
@@ -146,9 +175,7 @@ function renderProductos(lista) {
         </p>
 
       `;
-
     } else {
-
       precioHTML = `
 
         <p class="precio">
@@ -161,9 +188,7 @@ function renderProductos(lista) {
     card.innerHTML = `
 
       <span class="tag-esquina">
-          ${p.categoria
-              ? p.categoria.nombre
-              : "General"}
+          ${p.categoria ? p.categoria.nombre : "General"}
       </span>
 
       <div class="card-imagen">
@@ -181,9 +206,7 @@ function renderProductos(lista) {
 
               <span class="tag-marca">
 
-                  ${p.marca
-                      ? p.marca.nombre
-                      : "Sin marca"}
+                  ${p.marca ? p.marca.nombre : "Sin marca"}
 
               </span>
 
@@ -224,13 +247,9 @@ function renderProductos(lista) {
       </div>
     `;
 
-    card.addEventListener(
-        "click",
-        () => verDetalle(p)
-    );
+    card.addEventListener("click", () => verDetalle(p));
 
     container.appendChild(card);
-
   });
 }
 
@@ -339,114 +358,78 @@ function verDetalle(p) {
 }
 
 async function agregarAlCarrito(idProducto) {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const usuario =
-        JSON.parse(
-            localStorage.getItem("usuario")
-        );
+  if (!usuario) {
+    mostrarLoginRequerido();
+    return;
+  }
 
-    if (!usuario) {
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/carrito/agregar", {
+      method: "POST",
 
-        mostrarLoginRequerido();
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-        return;
+      body: JSON.stringify({
+        usuario: {
+          id: usuario.id,
+        },
+
+        producto: {
+          id: idProducto,
+        },
+
+        cantidad: 1,
+      }),
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Error al agregar producto");
     }
 
-    try {
+    showToast("Producto agregado");
 
-        const respuesta =
-            await fetch(
-                "http://localhost:8080/api/carrito/agregar",
-                {
-                    method: "POST",
+    actualizarContador();
+  } catch (error) {
+    console.error(error);
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body: JSON.stringify({
-
-                        usuario: {
-                            id: usuario.id
-                        },
-
-                        producto: {
-                            id: idProducto
-                        },
-
-                        cantidad: 1
-                    })
-                }
-            );
-
-        if (!respuesta.ok) {
-
-            throw new Error(
-                "Error al agregar producto"
-            );
-        }
-
-        showToast(
-            "Producto agregado"
-        );
-
-        actualizarContador();
-
-    } catch (error) {
-
-        console.error(error);
-
-        alert(
-            "No se pudo agregar al carrito"
-        );
-    }
+    alert("No se pudo agregar al carrito");
+  }
 }
 
 async function actualizarContador() {
+  const contador = document.querySelector(".contador-carrito");
 
-    const contador =
-        document.querySelector(
-            ".contador-carrito"
-        );
+  if (!contador) return;
 
-    if (!contador) return;
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const usuario =
-        JSON.parse(
-            localStorage.getItem("usuario")
-        );
+  if (!usuario) {
+    contador.innerHTML = 0;
 
-    if (!usuario) {
+    return;
+  }
 
-        contador.innerHTML = 0;
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
 
-        return;
-    }
+    const carrito = await respuesta.json();
 
-    try {
+    let total = 0;
 
-        const respuesta =
-            await fetch(
-                `http://localhost:8080/api/carrito/${usuario.id}`
-            );
+    carrito.forEach((item) => {
+      total += item.cantidad;
+    });
 
-        const carrito =
-            await respuesta.json();
-
-        let total = 0;
-
-        carrito.forEach(item => {
-
-            total += item.cantidad;
-        });
-
-        contador.innerHTML = total;
-
-    } catch (error) {
-
-        console.error(error);
-    }
+    contador.innerHTML = total;
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", actualizarContador);

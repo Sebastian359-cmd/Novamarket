@@ -14,19 +14,18 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 public interface CarritoRepository
-        extends JpaRepository<Carrito, Long> {
+                extends JpaRepository<Carrito, Long> {
 
-    List<Carrito> findByUsuarioIdOrderByIdAsc(
-            Long usuarioId
-    );
+        List<Carrito> findByUsuarioIdOrderByIdAsc(
+                        Long usuarioId);
 
-    @Transactional
-    @Modifying
-    @Query(
-        "DELETE FROM Carrito c WHERE c.usuario.id = :usuarioId"
-    )
-    void deleteByUsuarioId(
-            @Param("usuarioId")
-            Long usuarioId
-    );
+        Carrito findByUsuarioIdAndProductoId(
+                        Long usuarioId,
+                        Long productoId);
+
+        @Transactional
+        @Modifying
+        @Query("DELETE FROM Carrito c WHERE c.usuario.id = :usuarioId")
+        void deleteByUsuarioId(
+                        @Param("usuarioId") Long usuarioId);
 }
