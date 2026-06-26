@@ -1,196 +1,282 @@
 const API = "http://localhost:8080/api/productos";
 let productos = [];
+const cantidades = {};
 
 document.addEventListener("DOMContentLoaded", () => {
+  cargarProductos();
 
-    cargarProductos();
+  const input = document.getElementById("buscar");
 
-    const input = document.getElementById("buscar");
+  if (input) {
+    input.addEventListener("input", () => aplicarFiltros());
+  }
 
-    if (input) {
+  document.querySelectorAll(".categoria").forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      // Desmarca las demás categorías
+      document.querySelectorAll(".categoria").forEach((cb) => {
+        // Si NO es el checkbox actual
+        if (cb !== this) {
+          cb.checked = false;
+        }
+      });
 
-        input.addEventListener("input", () => aplicarFiltros());
-    }
-
-    document.querySelectorAll(".categoria").forEach(checkbox => {
-
-        checkbox.addEventListener("change", function () {
-
-            // Desmarca las demás categorías
-            document.querySelectorAll(".categoria").forEach(cb => {
-
-                // Si NO es el checkbox actual
-                if (cb !== this) {
-                    cb.checked = false;
-                }
-            });
-
-            aplicarFiltros();
-        });
+      aplicarFiltros();
     });
+  });
 
-    document.querySelectorAll(".marca").forEach(checkbox => {
+  document.querySelectorAll(".marca").forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      document.querySelectorAll(".marca").forEach((cb) => {
+        if (cb !== this) {
+          cb.checked = false;
+        }
+      });
 
-        checkbox.addEventListener("change", function () {
-
-            document.querySelectorAll(".marca").forEach(cb => {
-
-                if (cb !== this) {
-                    cb.checked = false;
-                }
-            });
-
-            aplicarFiltros();
-        });
+      aplicarFiltros();
     });
+  });
 });
 
-
 function aplicarFiltros() {
+  const texto =
+    document.getElementById("buscar")?.value.toLowerCase().trim() || "";
 
-    const texto = document.getElementById("buscar")?.value.toLowerCase().trim() || "";
+  const categoriasSeleccionadas = [
+    ...document.querySelectorAll(".categoria:checked"),
+  ].map((cb) => cb.parentElement.textContent.trim().toLowerCase());
 
-    const categoriasSeleccionadas = [...document.querySelectorAll(".categoria:checked")]
-        .map(cb => cb.parentElement.textContent.trim().toLowerCase());
+  const marcasSeleccionadas = [
+    ...document.querySelectorAll(".marca:checked"),
+  ].map((cb) => cb.dataset.marca);
 
-    const marcasSeleccionadas = [...document.querySelectorAll(".marca:checked")]
-        .map(cb => cb.parentElement.textContent.trim().toLowerCase());
+  const filtrados = productos.filter((p) => {
+    const nombreProducto = p.nombre.toLowerCase();
 
-    const filtrados = productos.filter(p => {
+    const categoriaProducto = p.categoria?.nombre.toLowerCase() || "";
 
-        const nombreProducto = p.nombre.toLowerCase();
+    const marcaProducto = p.marca?.nombre.toLowerCase() || "";
 
-        const categoriaProducto = p.categoria?.nombre.toLowerCase() || "";
+    const coincideTexto =
+      texto === "" ||
+      nombreProducto.includes(texto) ||
+      categoriaProducto.includes(texto);
 
-        const marcaProducto = p.marca?.nombre.toLowerCase() || "";
+    const coincideCategoria =
+      categoriasSeleccionadas.length === 0 ||
+      categoriasSeleccionadas.includes("todos los productos") ||
+      categoriasSeleccionadas.includes(categoriaProducto);
 
-        const coincideTexto =
-            texto === "" ||
-            nombreProducto.includes(texto) ||
-            categoriaProducto.includes(texto);
+    const coincideMarca =
+      marcasSeleccionadas.length === 0 ||
+      marcasSeleccionadas.includes(marcaProducto);
 
-        const coincideCategoria =
-            categoriasSeleccionadas.length === 0 ||
-            categoriasSeleccionadas.includes("todos los productos") ||
-            categoriasSeleccionadas.includes(categoriaProducto);
+    return coincideTexto && coincideCategoria && coincideMarca;
+  });
 
-        const coincideMarca =
-            marcasSeleccionadas.length === 0 ||
-            marcasSeleccionadas.includes(marcaProducto);
-
-        return coincideTexto && coincideCategoria && coincideMarca;
-    });
-
-    renderProductos(filtrados);
+  renderProductos(filtrados);
 }
-
 
 function cargarProductos() {
+  fetch(API)
+    .then((res) => res.json())
 
-    fetch(API)
+    .then((data) => {
+      productos = data;
 
-        .then(res => res.json())
+      generarMarcas();
 
-        .then(data => {
+      renderProductos(productos);
+    })
 
-            productos = data;
-
-            renderProductos(productos);
-        })
-
-        .catch(err => console.error("Error al cargar productos:", err));
+    .catch((err) => console.error("Error al cargar productos:", err));
 }
 
+function generarMarcas() {
+  const contenedor = document.getElementById("contenedorMarcas");
+
+  if (!contenedor) return;
+
+  const marcasUnicas = [
+    ...new Set(productos.filter((p) => p.marca).map((p) => p.marca.nombre)),
+  ];
+
+  contenedor.innerHTML = "";
+
+  marcasUnicas.forEach((marca) => {
+    contenedor.innerHTML += `
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    class="marca"
+                    data-marca="${marca.toLowerCase()}"
+                >
+
+                ${marca}
+
+            </label>
+
+        `;
+  });
+
+  document.querySelectorAll(".marca").forEach((checkbox) => {
+    checkbox.addEventListener("change", function () {
+      document.querySelectorAll(".marca").forEach((cb) => {
+        if (cb !== this) {
+          cb.checked = false;
+        }
+      });
+
+      aplicarFiltros();
+    });
+  });
+}
 
 function renderProductos(lista) {
+  const container = document.getElementById("productosContainer");
 
-    // Contenedor donde van las cards
-    const container = document.getElementById("productosContainer");
+  if (!container) return;
 
-    if (!container) return;
+  container.innerHTML = "";
 
-    // Limpiar contenedor
-    container.innerHTML = "";
+  if (lista.length === 0) {
+    container.innerHTML = `
+      <div style="
+          text-align:center;
+          padding:40px;
+          color:gray;
+      ">
+          No se encontraron productos.
+      </div>
+    `;
 
-    if (lista.length === 0) {
+    return;
+  }
 
-        container.innerHTML = `
-            <div style="text-align:center; padding:40px; color:gray;">
-                No se encontraron productos.
-            </div>
-        `;
+  lista.forEach((p) => {
+    const card = document.createElement("div");
 
-        return;
-    }
-
-    lista.forEach(p => {
-
-        const card = document.createElement("div");
-
-        card.classList.add("producto-card");
-
-        const imagen = p.imageUrl || "../img/default.png";
-
-        card.innerHTML = `
-            <span class="tag-esquina">
-                ${p.categoria ? p.categoria.nombre : "General"}
-            </span>
-
-            <div class="card-imagen">
-                <img src="${imagen}" alt="${p.nombre}">
-            </div>
-
-            <div class="card-info">
-
-                <div class="card-tags">
-                    <span class="tag-marca">
-                        ${p.marca ? p.marca.nombre : "Sin marca"}
-                    </span>
-                </div>
-
-                <h3>${p.nombre}</h3>
-
-                <div class="card-bottom">
-
-                    <div class="info-extra">
-                        <p class="precio">
-                            S/ ${p.precio.toFixed(2)}
-                        </p>
-
-                        <p class="stock">
-                            Stock: ${p.stock}
-                        </p>
-                    </div>
-
-                    <button class="btn-agregar"
-    onclick="event.stopPropagation();
-             agregarAlCarrito(${p.id})">
-
-    Agregar
-</button>
-
-                </div>
-            </div>
-        `;
-
-        card.addEventListener("click", () => verDetalle(p));
-
-        container.appendChild(card);
-    });
-}
-
-
-function verDetalle(p) {
-
-    const container = document.getElementById("modal-content-body");
-
-    if (!container) return;
+    card.classList.add("producto-card");
 
     const imagen = p.imageUrl || "../img/default.png";
 
-    const precioViejo = (p.precio * 1.25).toFixed(2);
+    if (!cantidades[p.id]) {
+      cantidades[p.id] = 1;
+    }
 
-    container.innerHTML = `
+    let precioHTML = "";
+
+    if (p.precioFinal && p.precioFinal < p.precio) {
+      precioHTML = `
+
+        <p class="precio-antiguo"> S/ ${p.precio.toFixed(2)} </p>
+
+        <p class="precio-promocion"> S/ ${p.precioFinal.toFixed(2)} </p>
+
+      `;
+    } else {
+      precioHTML = `
+      <p class="precio">
+            S/ ${p.precio.toFixed(2)}
+        </p>
+        `;
+    }
+
+    card.innerHTML = `
+
+      <span class="tag-esquina">
+          ${p.categoria ? p.categoria.nombre : "General"}
+      </span>
+
+      <div class="card-imagen">
+
+          <img src="${imagen}" alt="${p.nombre}">
+
+      </div>
+
+      <div class="card-info">
+
+          <div class="card-tags">
+
+              <span class="tag-marca"> ${p.marca ? p.marca.nombre : "Sin marca"}</span>
+
+          </div>
+
+          <h3>
+              ${p.nombre}
+          </h3>
+
+          <div class="card-bottom">
+
+              <div class="info-extra">
+
+                  ${precioHTML}
+
+                  <p class="stock"> Stock: ${p.stock} </p>
+
+                        </div>
+                        <div class="acciones-producto">
+              
+                        <div class="selector-cantidad">
+                            <button
+                                onclick="
+                                    event.stopPropagation();
+                                    cambiarCantidad(-1, ${p.id});
+                                "
+                            >
+                                -
+                            </button>
+
+                            <span id="cantidad-${p.id}">
+                                ${cantidades[p.id]}
+                            </span>
+
+                            <button
+                                onclick="
+                                    event.stopPropagation();
+                                    cambiarCantidad(1, ${p.id});
+                                "
+                            >
+                                +
+                            </button>
+
+                        </div>
+
+                        <button
+                            class="btn-agregar"
+                            onclick="
+                                event.stopPropagation();
+                                agregarAlCarrito(
+                                    ${p.id},
+                                    cantidades[${p.id}]
+                                );
+                            "
+                        >
+                            Agregar
+                        </button>
+          </div>
+          </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => verDetalle(p));
+
+    container.appendChild(card);
+  });
+}
+
+function verDetalle(p) {
+  const container = document.getElementById("modal-content-body");
+
+  if (!container) return;
+
+  const imagen = p.imageUrl || "../img/default.png";
+
+  const precioViejo = (p.precio * 1.25).toFixed(2);
+
+  container.innerHTML = `
         <div class="container-fluid">
 
             <div class="row">
@@ -216,15 +302,15 @@ function verDetalle(p) {
 
                     <div class="mb-3">
 
-                        <span class="text-muted text-decoration-line-through small">
-                            S/ ${precioViejo}
-                        </span>
+                        <p class="precio-antiguo">
+                                    S/ ${p.precio.toFixed(2)}
+                                    </p>
 
                         <br>
 
-                        <span class="text-danger h2 fw-bold">
-                            S/ ${p.precio.toFixed(2)}
-                        </span>
+                        <p class="precio-oferta">
+                                S/ ${p.precioFinal.toFixed(2)}
+                                    </p>
 
                     </div>
 
@@ -234,25 +320,45 @@ function verDetalle(p) {
 
                     <div class="mb-4">
 
-                        <label class="small fw-bold d-block mb-1">
+                        <label class="small fw-bold d-block mb-2">
                             Cantidad
                         </label>
 
-                        <select class="form-select form-select-sm w-50">
-                            <option value="1">1 unidad</option>
-                            <option value="2">2 unidades</option>
-                            <option value="3">3 unidades</option>
-                        </select>
+                        <div class="selector-cantidad">
+
+                            <button
+                                type="button"
+                                onclick="cambiarCantidad(-1)">
+                                -
+                            </button>
+
+                            <input
+                                type="text"
+                                id="cantidadProducto"
+                                value="1"
+                                readonly>
+
+                            <button
+                                type="button"
+                                onclick="cambiarCantidad(1)">
+                                +
+                            </button>
+
+                        </div>
 
                     </div>
 
                     <button
-    class="btn btn-dark w-100 rounded-0 py-2 mb-4"
+                        class="btn btn-dark w-100 rounded-0 py-2 mb-4"
+                        onclick="agregarAlCarrito(
+                            ${p.id},
+                            parseInt(document.getElementById('cantidadProducto').value)
+                        )">
 
-    onclick="agregarAlCarrito(${p.id})">
+                        Agregar al carrito
 
-    Agregar al carrito
-</button>
+                    </button>
+
 
                     <div class="border-top pt-3">
 
@@ -275,97 +381,120 @@ function verDetalle(p) {
         </div>
     `;
 
-    // Buscar modal Bootstrap
-    const modalElement = document.getElementById('productModal');
+  // Buscar modal Bootstrap
+  const modalElement = document.getElementById("productModal");
 
-    // Crear modal
-    const myModal = new bootstrap.Modal(modalElement);
+  // Crear modal
+  const myModal = new bootstrap.Modal(modalElement);
 
-    // Mostrar modal
-    myModal.show();
+  // Mostrar modal
+  myModal.show();
 }
 
-// =========================
-// AGREGAR PRODUCTO
-// =========================
-
-function agregarAlCarrito(idProducto){
-
-    let carrito = JSON.parse(
-        localStorage.getItem("carrito")
-    ) || [];
-
-    // Buscar producto
-    const producto = productos.find(
-        p => p.id === idProducto
-    );
-
-    if(!producto) return;
-
-    // Verificar si ya existe
-    const existe = carrito.find(
-        item => item.id === idProducto
-    );
-
-    if(existe){
-
-        existe.cantidad++;
-
-    }else{
-
-        carrito.push({
-
-            id: producto.id,
-            nombre: producto.nombre,
-            precio: producto.precio,
-            imageUrl: producto.imageUrl,
-            cantidad: 1
-        });
+function cambiarCantidad(valor, idProducto = null) {
+  if (idProducto != null) {
+    if (!cantidades[idProducto]) {
+      cantidades[idProducto] = 1;
     }
 
-    // Guardar
-    localStorage.setItem(
-        "carrito",
-        JSON.stringify(carrito)
-    );
+    cantidades[idProducto] += valor;
 
-    actualizarContador();
+    if (cantidades[idProducto] < 1) {
+      cantidades[idProducto] = 1;
+    }
 
-    alert("Producto agregado");
+    document.getElementById(`cantidad-${idProducto}`).innerText =
+      cantidades[idProducto];
+
+    return;
+  }
+
+  const input = document.getElementById("cantidadProducto");
+
+  let cantidad = parseInt(input.value);
+
+  cantidad += valor;
+
+  if (cantidad < 1) {
+    cantidad = 1;
+  }
+
+  input.value = cantidad;
 }
 
-// =========================
-// CONTADOR
-// =========================
+async function agregarAlCarrito(idProducto, cantidad = 1) {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-function actualizarContador(){
+  if (!usuario) {
+    mostrarLoginRequerido();
+    return;
+  }
 
-    const contador =
-        document.querySelector(
-            ".contador-carrito"
-        );
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/carrito/agregar", {
+      method: "POST",
 
-    if(!contador) return;
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-    let carrito = JSON.parse(
-        localStorage.getItem("carrito")
-    ) || [];
+      body: JSON.stringify({
+        usuario: {
+          id: usuario.id,
+        },
+
+        producto: {
+          id: idProducto,
+        },
+
+        cantidad: cantidad,
+      }),
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Error al agregar producto");
+    }
+
+    showToast("Producto agregado");
+
+    actualizarContador();
+  } catch (error) {
+    console.error(error);
+
+    alert("No se pudo agregar al carrito");
+  }
+}
+
+async function actualizarContador() {
+  const contador = document.querySelector(".contador-carrito");
+
+  if (!contador) return;
+
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    contador.innerHTML = 0;
+
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
+
+    const carrito = await respuesta.json();
 
     let total = 0;
 
-    carrito.forEach(item => {
-
-        total += item.cantidad;
+    carrito.forEach((item) => {
+      total += item.cantidad;
     });
 
     contador.innerHTML = total;
+  } catch (error) {
+    console.error(error);
+  }
 }
 
-// =========================
-// INICIAR CONTADOR
-// =========================
-
-document.addEventListener(
-    "DOMContentLoaded",
-    actualizarContador
-);
+document.addEventListener("DOMContentLoaded", actualizarContador);

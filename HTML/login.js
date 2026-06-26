@@ -1,314 +1,87 @@
-// =========================
-// VERIFICAR SESION
-// =========================
+async function login(event) {
 
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
+    event.preventDefault();
+  const correo = document.getElementById("correoLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+  const mensaje = document.getElementById("mensaje");
 
-        const usuario =
-            JSON.parse(
-                localStorage.getItem(
-                    "usuario"
-                )
-            );
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/usuarios/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correo, password }),
+    });
 
-        // SI EXISTE SESION
-        if(usuario){
+    const usuario = await respuesta.json();
 
-            console.log(
-                "Usuario logueado:",
-                usuario
-            );
-
-            mostrarUsuario(usuario);
-        }
+    if (!usuario) {
+      mensaje.textContent = "Usuario no encontrado";
+      return;
     }
-);
 
-// =========================
-// MOSTRAR USUARIO
-// =========================
+    localStorage.setItem("usuario", JSON.stringify(usuario));
 
-function mostrarUsuario(usuario){
+    setTimeout(() => {
+      if (usuario.rol === "ADMIN") {
+        window.location.href = "panel-admin/admin.html";
+      } else {
+        if (typeof renderAuth === "function") {
+          renderAuth();
+        }
 
-    const contenedor =
-        document.querySelector(
-            ".botones-auth"
-        );
+        if (typeof cerrarLogin === "function") {
+          cerrarLogin();
+        }
 
-    contenedor.innerHTML = `
-
-        <span class="usuario-logueado">
-            👤 ${usuario.nombre}
-        </span>
-
-        <button class="btn-logout"
-                onclick="cerrarSesion()">
-
-            Cerrar sesión
-
-        </button>
-    `;
+        showToast("Bienvenido " + usuario.nombre);
+      }
+    }, 800);
+  } catch (error) {
+    console.error(error);
+    mensaje.textContent = "Correo o Contraseña incorrecta";
+  }
 }
 
-// =========================
-// CERRAR SESION
-// =========================
+async function registrar(event) {
+  // Evita que el formulario recargue la página al hacer submit
+  event.preventDefault();
 
-function cerrarSesion(){
+  const nombre = document.getElementById("nombreRegistro").value;
+  const correo = document.getElementById("correoRegistro").value;
+  const password = document.getElementById("passwordRegistro").value;
+  const mensaje = document.getElementById("mensajeRegistro");
 
-    localStorage.removeItem(
-        "usuario"
+  try {
+    const respuesta = await fetch(
+      "http://localhost:8080/api/usuarios/registro",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nombre, correo, password }),
+      },
     );
 
-    location.reload();
-}
-// =========================
-// ABRIR MODAL
-// =========================
-
-function abrirLogin(){
-
-    document.getElementById(
-        "modalLogin"
-    ).style.display = "flex";
-}
-
-// =========================
-// CERRAR MODAL
-// =========================
-
-function cerrarLogin(){
-
-    document.getElementById(
-        "modalLogin"
-    ).style.display = "none";
-}
-
-// =========================
-// LOGIN
-// =========================
-
-async function login(){
-
-    const mensaje =
-        document.getElementById(
-            "mensaje"
-        );
-
-    mensaje.innerHTML =
-        "Procesando...";
-
-    const correo =
-        document.getElementById(
-            "correoLogin"
-        ).value;
-
-    const password =
-        document.getElementById(
-            "passwordLogin"
-        ).value;
-
-    try{
-
-        const respuesta = await fetch(
-
-            "http://localhost:8080/api/auth/login",
-
-            {
-                method:"POST",
-
-                headers:{
-                    "Content-Type":"application/json"
-                },
-
-                body: JSON.stringify({
-
-                    correo: correo,
-                    password: password
-                })
-            }
-        );
-
-        // =========================
-        // LOGIN CORRECTO
-        // =========================
-
-        if(respuesta.ok){
-
-            const usuario =
-                await respuesta.json();
-
-            localStorage.setItem(
-
-                "usuario",
-
-                JSON.stringify(usuario)
-            );
-
-            mensaje.innerHTML =
-                "✅ Login correcto";
-
-            mensaje.style.color =
-                "green";
-
-            console.log(usuario);
-
-            setTimeout(() => {
-
-                cerrarLogin();
-
-                window.location.href =
-                    "index.html";
-
-            }, 1500);
-
-        }else{
-
-            // =========================
-            // ERROR LOGIN
-            // =========================
-
-            const error =
-                await respuesta.text();
-
-            mensaje.innerHTML =
-                "❌ " + error;
-
-            mensaje.style.color =
-                "red";
-
-            console.log(error);
-        }
-
-    }catch(error){
-
-        // =========================
-        // ERROR SERVIDOR
-        // =========================
-
-        mensaje.innerHTML =
-            "⚠ No se pudo conectar al servidor";
-
-        mensaje.style.color =
-            "orange";
-
-        console.log(error);
+    if (!respuesta.ok) {
+      mensaje.textContent = "Error al registrar (correo ya existe)";
+      return;
     }
-}
 
-// =========================
-// ABRIR MODAL REGISTRO
-// =========================
+    const usuario = await respuesta.json();
 
-function abrirRegistro(){
+    localStorage.setItem("usuario", JSON.stringify(usuario));
 
-    document.getElementById(
-        "modalRegistro"
-    ).style.display = "flex";
-}
+    cerrarRegistro();
 
-// =========================
-// CERRAR MODAL REGISTRO
-// =========================
+    showToast("Registro exitoso. Bienvenido " + usuario.nombre);
 
-function cerrarRegistro(){
-
-    document.getElementById(
-        "modalRegistro"
-    ).style.display = "none";
-}
-
-// =========================
-// REGISTRAR USUARIO
-// =========================
-
-async function registrar(){
-
-    const mensaje =
-        document.getElementById(
-            "mensajeRegistro"
-        );
-
-    mensaje.innerHTML =
-        "Procesando...";
-
-    const nombre =
-        document.getElementById(
-            "nombreRegistro"
-        ).value;
-
-    const correo =
-        document.getElementById(
-            "correoRegistro"
-        ).value;
-
-    const password =
-        document.getElementById(
-            "passwordRegistro"
-        ).value;
-
-    try{
-
-        const respuesta = await fetch(
-
-            "http://localhost:8080/api/auth/register",
-
-            {
-                method:"POST",
-
-                headers:{
-                    "Content-Type":"application/json"
-                },
-
-                body: JSON.stringify({
-
-                    nombre: nombre,
-                    correo: correo,
-                    password: password
-                })
-            }
-        );
-
-        // =========================
-        // REGISTRO EXITOSO
-        // =========================
-
-        if(respuesta.ok){
-
-            mensaje.innerHTML =
-                "✅ Usuario registrado correctamente";
-
-            mensaje.style.color =
-                "green";
-
-            setTimeout(() => {
-
-                cerrarRegistro();
-
-            }, 1500);
-
-        }else{
-
-            const error =
-                await respuesta.text();
-
-            mensaje.innerHTML =
-                "❌ " + error;
-
-            mensaje.style.color =
-                "red";
-        }
-
-    }catch(error){
-
-        mensaje.innerHTML =
-            "⚠ Error del servidor";
-
-        mensaje.style.color =
-            "orange";
-
-        console.log(error);
+    if (typeof renderAuth === "function") {
+      renderAuth();
     }
+  } catch (error) {
+    console.error(error);
+    mensaje.textContent = "Error de conexión";
+  }
 }
+
+window.login = login;
+window.registrar = registrar;

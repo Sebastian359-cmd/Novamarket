@@ -21,6 +21,74 @@
   </head>
 
   <body>
+    <header>
+      <a href="index.html"
+        ><img src="../img/logofinal1.png" alt="Logo NovaMarket" class="logo"
+      /></a>
+
+      <nav>
+        <ul class="menu-nav">
+          <li><a href="index.html">Inicio</a></li>
+
+          <li><a href="tienda.html">Tienda</a></li>
+
+          <!-- BOTONES -->
+          <li id="authButtons"></li>
+        </ul>
+      </nav>
+    </header>
+
+  <div class="modal" id="modalLogin">
+      <div class="modal-contenido">
+        <span class="cerrar" onclick="cerrarLogin()"> &times; </span>
+
+        <h2>Iniciar Sesión</h2>
+
+        <form id="formLogin" onsubmit="login(event)">
+          <input type="email" id="correoLogin" placeholder="Correo" required />
+
+          <input
+            type="password"
+            id="passwordLogin"
+            placeholder="Contraseña"
+            required
+          />
+
+          <p id="mensaje"></p>
+
+          <button type="submit">Ingresar</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="modalRegistro">
+      <div class="modal-contenido">
+        <span class="cerrar" onclick="cerrarRegistro()"> &times; </span>
+
+        <h2>Crear cuenta</h2>
+
+        <form id="formRegistro" onsubmit="registrar(event)">
+          <input type="text" id="nombreRegistro" placeholder="Nombre" required />
+
+          <input type="email" id="correoRegistro" placeholder="Correo" required />
+
+          <input
+            type="password"
+            id="passwordRegistro"
+            placeholder="Contraseña"
+            required
+          />
+
+          <p id="mensajeRegistro"></p>
+
+          <button type="submit">Registrarse</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <div id="checkout-overlay"></div>
     <div class="contenedor-carrito">
       <a href="tienda.html" class="btn-volver">
         <i class="fa-solid fa-arrow-left"></i>
@@ -35,7 +103,19 @@
 
       <div id="contenidoCarrito"></div>
     </div>
+    <div id="login-required-overlay">
+      <div class="login-required-box">
+        <h3>Inicia sesión</h3>
 
+        <p>Debes iniciar sesión para realizar una compra.</p>
+
+        <button onclick="cerrarLoginRequerido()">Entendido</button>
+      </div>
+    </div>
+
+    <script src="login.js"></script>
+    <script src="ui.js"></script>
     <script src="carrito.js"></script>
+  <script src="auth.js"></script>
   </body>
 </html>

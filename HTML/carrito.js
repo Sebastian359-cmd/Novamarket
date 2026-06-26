@@ -1,14 +1,31 @@
-// =========================
-// CARGAR CARRITO
-// =========================
-
-let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-
-// =========================
-// CONTENEDOR
-// =========================
+let carrito = [];
+let totalCalculado = null;
 
 const contenedor = document.getElementById("contenidoCarrito");
+
+async function cargarCarrito() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    carrito = [];
+
+    renderCarrito();
+
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
+
+    carrito = await respuesta.json();
+
+    renderCarrito();
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 function renderCarrito() {
   if (!contenedor) return;
@@ -46,7 +63,9 @@ function renderCarrito() {
   let htmlProductos = "";
 
   carrito.forEach((p, index) => {
-    const subtotal = p.precio * p.cantidad;
+    const precioMostrar = p.producto.precioFinal ?? p.producto.precio;
+
+    const subtotal = precioMostrar * p.cantidad;
 
     total += subtotal;
 
@@ -54,18 +73,40 @@ function renderCarrito() {
 
             <div class="producto-carrito">
 
-                <img src="${p.imageUrl}"
-                     alt="${p.nombre}">
+                <img src="${p.producto.imageUrl}" 
+                alt="${p.producto.nombre}">
 
                 <div class="info-producto">
 
                     <h3>
-                        ${p.nombre}
+                        ${p.producto.nombre}
                     </h3>
 
                     <p class="precio">
-                        S/ ${p.precio.toFixed(2)}
-                    </p>
+
+    ${
+      p.producto.precioFinal && p.producto.precioFinal < p.producto.precio
+        ? `
+        <span style="
+            text-decoration:line-through;
+            color:red;
+        ">
+            S/ ${p.producto.precio.toFixed(2)}
+        </span>
+
+        <br>
+
+        <strong style="
+            color:#198754;
+            font-size:18px;
+        ">
+            S/ ${p.producto.precioFinal.toFixed(2)}
+        </strong>
+        `
+        : `S/ ${precioMostrar.toFixed(2)}`
+    }
+
+</p>
 
                     <div class="cantidad">
 
@@ -179,87 +220,129 @@ function renderCarrito() {
   actualizarContador();
 }
 
-// =========================
-// AUMENTAR
-// =========================
+async function aumentarCantidad(index) {
+  const item = carrito[index];
 
-function aumentarCantidad(index) {
-  carrito[index].cantidad++;
+  await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      cantidad: item.cantidad + 1,
+    }),
+  });
 
-  guardar();
+  cargarCarrito();
 }
 
-// =========================
-// DISMINUIR
-// =========================
+async function disminuirCantidad(index) {
+  const item = carrito[index];
 
-function disminuirCantidad(index) {
-  if (carrito[index].cantidad > 1) {
-    carrito[index].cantidad--;
+  if (item.cantidad > 1) {
+    await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        cantidad: item.cantidad - 1,
+      }),
+    });
   } else {
-    carrito.splice(index, 1);
+    await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+      method: "DELETE",
+    });
   }
 
-  guardar();
+  cargarCarrito();
 }
 
-// =========================
-// ELIMINAR
-// =========================
+async function eliminarProducto(index) {
+  const item = carrito[index];
 
-function eliminarProducto(index) {
-  carrito.splice(index, 1);
+  await fetch(`http://localhost:8080/api/carrito/${item.id}`, {
+    method: "DELETE",
+  });
 
-  guardar();
+  cargarCarrito();
 }
 
-// =========================
-// GUARDAR
-// =========================
-
-function guardar() {
-  localStorage.setItem("carrito", JSON.stringify(carrito));
-
-  renderCarrito();
-}
-
-// =========================
-// CONTADOR
-// =========================
-
-function actualizarContador() {
+async function actualizarContador() {
   const contador = document.querySelector(".contador-carrito");
 
   if (!contador) return;
 
-  let total = 0;
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-  carrito.forEach((item) => {
-    total += item.cantidad;
-  });
+  if (!usuario) {
+    contador.innerHTML = 0;
 
-  contador.innerHTML = total;
+    return;
+  }
+
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
+
+    const carrito = await respuesta.json();
+
+    let total = 0;
+
+    carrito.forEach((item) => {
+      total += item.cantidad;
+    });
+
+    contador.innerHTML = total;
+  } catch (error) {
+    console.error(error);
+  }
 }
-
-// =========================
-// INICIAR
-// =========================
-
-renderCarrito();
-
-// =========================
-// FINALIZAR COMPRA
-// =========================
 
 async function calcularTotal(totalBase) {
   const metodo = document.getElementById("metodoPago").value;
-
   const envio = document.getElementById("tipoEnvio").value;
 
   try {
-    const response = await fetch(
-      "http://localhost:8080/api/pago",
+    const response = await fetch("http://localhost:8080/api/pago", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        metodo,
+        total: totalBase,
+        envio,
+      }),
+    });
 
+    const resultado = await response.json();
+
+    totalCalculado = resultado.total;
+
+    document.getElementById("totalFinal").innerHTML = `S/ ${resultado.total}`;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+async function finalizarCompra(totalBase) {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    mostrarLoginRequerido();
+
+    return;
+  }
+
+  try {
+    const metodo = document.getElementById("metodoPago").value;
+
+    const envio = document.getElementById("tipoEnvio").value;
+
+    const respuesta = await fetch(
+      "http://localhost:8080/api/compras/finalizar",
       {
         method: "POST",
 
@@ -268,87 +351,51 @@ async function calcularTotal(totalBase) {
         },
 
         body: JSON.stringify({
-          metodo: metodo,
+          usuarioId: usuario.id,
 
-          total: totalBase,
+          metodo: metodo,
 
           envio: envio,
         }),
       },
     );
 
-    const resultado = await response.json();
+    if (!respuesta.ok) {
+      throw new Error("Error al finalizar compra");
+    }
 
-    document.getElementById("totalFinal").innerHTML = `S/ ${resultado.total}`;
+    const compra = await respuesta.json();
+
+    alert(
+      `Compra realizada correctamente.
+      ID Compra: ${compra.id}
+      Total: S/ ${compra.total}`,
+    );
+
+    totalCalculado = null;
+
+    await cargarCarrito();
   } catch (error) {
-    console.log(error);
+    console.error(error);
+
+    alert("No se pudo finalizar la compra");
   }
 }
 
-async function finalizarCompra(totalBase){
+window.abrirRegistro = function () {
+  const modal = document.getElementById("modalRegistro");
 
-    const metodo =
+  if (!modal) return;
 
-        document.getElementById(
-            "metodoPago"
-        ).value;
+  modal.style.display = "flex";
+};
 
-    const envio =
+window.abrirLogin = function () {
+  const modal = document.getElementById("modalLogin");
 
-        document.getElementById(
-            "tipoEnvio"
-        ).value;
+  if (!modal) return;
 
-    try{
+  modal.style.display = "flex";
+};
 
-        const response = await fetch(
-
-            "http://localhost:8080/api/pago",
-
-            {
-
-                method: "POST",
-
-                headers:{
-
-                    "Content-Type":
-                    "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    metodo: metodo,
-
-                    total: totalBase,
-
-                    envio: envio
-                })
-            }
-        );
-
-        const resultado =
-            await response.json();
-
-        alert(
-
-            "Compra finalizada\n\n" +
-
-            "Método: " +
-            resultado.metodo +
-
-            "\nEnvío: " +
-            resultado.envio +
-
-            "\nTotal: S/ " +
-            resultado.total
-        );
-
-    }catch(error){
-
-        console.log(error);
-
-        alert(
-            "Error al procesar compra"
-        );
-    }
-}
+cargarCarrito();

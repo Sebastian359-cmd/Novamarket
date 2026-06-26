@@ -11,18 +11,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "productos")
 public class Producto {
 
-    @Id 
-    @GeneratedValue(strategy = GenerationType.IDENTITY) 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String nombre;
     private double precio;
-    private String país;
+    @Transient
+    private Double precioFinal;
+    private String pais;
     private int stock;
 
     private String descripcion;
@@ -63,12 +66,12 @@ public class Producto {
         this.precio = precio;
     }
 
-    public String getPaís() {
-        return país;
+    public String getPais() {
+        return pais;
     }
 
-    public void setPaís(String país) {
-        this.país = país;
+    public void setPais(String pais) {
+        this.pais = pais;
     }
 
     public int getStock() {
@@ -110,5 +113,13 @@ public class Producto {
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
     }
-    
+
+    public Double getPrecioFinal() {
+        return precioFinal;
+    }
+
+    public void setPrecioFinal(Double precioFinal) {
+        this.precioFinal = precioFinal;
+    }
+
 }
