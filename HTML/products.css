@@ -694,15 +694,13 @@ nav a:hover {
     background: #ff9800;
 }
 
-/* Color específico para el 2x1 */
 .tag-promo.combo-2x1 {
-  background-color: #dc3545; /* Rojo de oferta extrema */
+  background-color: #dc3545; 
   box-shadow: 0 2px 5px rgba(220, 53, 69, 0.4);
 }
 
-/* Estilos para porcentaje y monto */
-.tag-promo.porcentaje { background-color: #fd7e14; } /* Naranja */
-.tag-promo.descuento { background-color: #0d6efd; }  /* Azul */
+.tag-promo.porcentaje { background-color: #fd7e14; } 
+.tag-promo.descuento { background-color: #0d6efd; } 
 
 .usuario-dropdown{
     position:relative;
@@ -830,7 +828,6 @@ nav a:hover {
 
 }
 
-/* Iniciar sesión */
 
 .btn-login{
 
@@ -854,8 +851,6 @@ nav a:hover {
 
 }
 
-/* Registrarse */
-
 .btn-registro{
 
     background:#fff;
@@ -876,7 +871,6 @@ nav a:hover {
 
 }
 
-/* Click */
 
 .btn-login:active,
 .btn-registro:active{

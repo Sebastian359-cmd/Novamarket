@@ -47,7 +47,6 @@ function aplicarFiltros() {
   const marcasSeleccionadas = [
     ...document.querySelectorAll(".marca:checked"),
   ].map((cb) => cb.dataset.marca);
-
   const filtrados = productos.filter((p) => {
     const nombreProducto = p.nombre.toLowerCase();
 
@@ -297,19 +296,7 @@ function generarMarcas() {
 
   contenedor.innerHTML = "";
 
-  contenedor.innerHTML += `
-        <label>
 
-            <input
-                type="checkbox"
-                class="marca"
-                data-marca="todas"
-                checked>
-
-            Todas
-
-        </label>
-    `;
 
   marcasUnicas.forEach((marca) => {
     contenedor.innerHTML += `
@@ -330,6 +317,8 @@ function generarMarcas() {
 
   document.querySelectorAll(".marca").forEach((cb) => {
     cb.addEventListener("change", function () {
+          console.log("Categoría seleccionada:", this.dataset.categoria);
+
       document.querySelectorAll(".marca").forEach((c) => {
         if (c !== this) c.checked = false;
       });

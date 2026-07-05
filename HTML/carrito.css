@@ -600,7 +600,6 @@ nav a:hover {
 
 }
 
-/* Iniciar sesión */
 
 .btn-login{
 
@@ -624,7 +623,6 @@ nav a:hover {
 
 }
 
-/* Registrarse */
 
 .btn-registro{
 
@@ -646,7 +644,6 @@ nav a:hover {
 
 }
 
-/* Click */
 
 .btn-login:active,
 .btn-registro:active{
