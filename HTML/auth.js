@@ -19,23 +19,88 @@ function getUsuario() {
 }
 
 function renderAuth() {
-  const contenedor = document.getElementById("authButtons");
-  if (!contenedor) return;
 
-  const usuario = getUsuario();
+    const contenedor = document.getElementById("authButtons");
 
-  if (usuario) {
-    contenedor.innerHTML = `
-      <span>Hola, ${usuario.nombre}</span>
-      <button onclick="logout()">Cerrar sesión</button>
-    `;
-  } else {
-    contenedor.innerHTML = `
-      <button onclick="abrirLogin()">Iniciar sesión</button>
-      <button onclick="abrirRegistro()">Registrarse</button>
-    `;
-  }
+    const usuario = getUsuario();
+
+    if(usuario){
+
+        contenedor.innerHTML = `
+
+        <div class="usuario-dropdown" id="dropdownUsuario">
+
+            <button class="usuario-btn" onclick="toggleDropdown()">
+
+                <i class="fa-solid fa-user"></i>
+
+                Hola, ${usuario.nombre}
+
+                <i class="fa-solid fa-chevron-down"></i>
+
+            </button>
+
+            <div class="usuario-menu">
+
+                <a href="pedidos.html">
+
+                    <i class="fa-solid fa-box"></i>
+
+                    Mis pedidos
+
+                </a>
+
+                <button onclick="logout()">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Cerrar sesión
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    }else{
+
+        contenedor.innerHTML=`
+            <button class="btn-login" onclick="abrirLogin()">
+                Iniciar sesión
+            </button>
+
+            <button class="btn-registro" onclick="abrirRegistro()">
+                Registrarse
+            </button>
+        `;
+
+    }
+
 }
+
+function toggleDropdown(){
+
+    document
+        .getElementById("dropdownUsuario")
+        .classList.toggle("activo");
+
+}
+
+document.addEventListener("click",function(e){
+
+    const dropdown=document.getElementById("dropdownUsuario");
+
+    if(!dropdown) return;
+
+    if(!dropdown.contains(e.target)){
+
+        dropdown.classList.remove("activo");
+
+    }
+
+});
 
 function logout() {
   localStorage.removeItem("usuario");

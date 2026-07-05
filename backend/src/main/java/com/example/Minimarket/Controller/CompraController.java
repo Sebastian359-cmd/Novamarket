@@ -6,12 +6,14 @@ import com.example.Minimarket.Factory.MetodoPago;
 import com.example.Minimarket.Factory.MetodoPagoFactory;
 import com.example.Minimarket.Decorator.*;
 import com.example.Minimarket.DTO.CompraRequest;
+import com.example.Minimarket.DTO.DetalleCompraDTO;
+import com.example.Minimarket.DTO.HistorialCompraDTO;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map; // <-- ¡FALTABA ESTE IMPORT!
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -35,7 +37,7 @@ public class CompraController {
         private ProductoRepository productoRepository;
 
         @Autowired
-        private PromocionRepository promocionRepository; // <-- ¡FALTABA ESTA INYECCIÓN!
+        private PromocionRepository promocionRepository;
 
         @GetMapping
         public List<Compra> listarCompras() {
@@ -64,30 +66,28 @@ public class CompraController {
                         double precioFinal = producto.getPrecio();
                         Promocion promo = promocionesMap.get(producto.getId());
 
-                        if (promo != null) {
-                                switch (promo.getTipo()) {
-                                        case "PORCENTAJE":
-                                                precioFinal = producto.getPrecio()
-                                                                - (producto.getPrecio() * promo.getValor() / 100);
-                                                break;
-                                        case "MONTO":
-                                                precioFinal = producto.getPrecio() - promo.getValor();
-                                                break;
-                                        case "DOSXUNO":
-                                                // 🌟 SOLUCIÓN DIRECTA: Calculamos el total del lote sin divisiones
-                                                // peligrosas
-                                                int cant = item.getCantidad();
-                                                if (cant > 0) {
-                                                        int pagados = (cant / 2) + (cant % 2);
-                                                        totalProductos += pagados * producto.getPrecio();
-                                                        // El precio unitario equivalente para guardar en el detalle del
-                                                        // historial
-                                                        precioFinal = (pagados * producto.getPrecio()) / (double) cant;
-                                                } else {
-                                                        precioFinal = producto.getPrecio();
-                                                }
-                                                break;
-                                }
+                        switch (promo.getTipo()) {
+
+                                case "PORCENTAJE":
+                                        totalProductos += (producto.getPrecio() -
+                                                        producto.getPrecio() * promo.getValor() / 100)
+                                                        * item.getCantidad();
+                                        break;
+
+                                case "MONTO":
+                                        totalProductos += (producto.getPrecio() - promo.getValor())
+                                                        * item.getCantidad();
+                                        break;
+
+                                case "DOSXUNO":
+                                        int pagados = (item.getCantidad() / 2)
+                                                        + (item.getCantidad() % 2);
+
+                                        totalProductos += pagados * producto.getPrecio();
+                                        break;
+
+                                default:
+                                        totalProductos += producto.getPrecio() * item.getCantidad();
                         }
 
                         item.getProducto().setPrecio(precioFinal);
@@ -154,5 +154,42 @@ public class CompraController {
                 Compra compra = compraRepository.findById(id).orElseThrow();
                 compra.setEstado(3);
                 return compraRepository.save(compra);
+        }
+
+        @GetMapping("/usuario/{usuarioId}")
+        public List<HistorialCompraDTO> historialUsuario(
+                        @PathVariable Long usuarioId) {
+
+                List<Compra> compras = compraRepository.findByUsuarioIdOrderByFechaDesc(usuarioId);
+
+                return compras.stream().map(compra -> {
+
+                        HistorialCompraDTO dto = new HistorialCompraDTO();
+
+                        dto.setId(compra.getId());
+                        dto.setFecha(compra.getFecha());
+                        dto.setEstado(compra.getEstado());
+                        dto.setTotal(compra.getTotal());
+
+                        List<DetalleCompraDTO> detalles = detalleCompraRepository.findByCompraId(compra.getId())
+                                        .stream()
+                                        .map(det -> {
+
+                                                DetalleCompraDTO d = new DetalleCompraDTO();
+
+                                                d.setProducto(det.getProducto().getNombre());
+                                                d.setCantidad(det.getCantidad());
+                                                d.setPrecioUnitario(det.getPrecio_unitario());
+                                                d.setImagen(det.getProducto().getImageUrl());
+
+                                                return d;
+
+                                        }).toList();
+
+                        dto.setDetalles(detalles);
+
+                        return dto;
+
+                }).toList();
         }
 }

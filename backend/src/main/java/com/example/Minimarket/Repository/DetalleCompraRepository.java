@@ -18,4 +18,6 @@ public interface DetalleCompraRepository
                         ORDER BY SUM(d.cantidad) DESC
                         """)
         List<Object[]> topProductos();
+        
+        List<DetalleCompra> findByCompraId(Long compraId);
 }

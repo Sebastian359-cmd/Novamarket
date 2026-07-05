@@ -33,7 +33,7 @@ function cerrarCheckout() {
 
     setTimeout(() => {
       overlay.style.display = "none";
-      overlay.innerHTML = ""; // Limpiamos el HTML interno al cerrar
+      overlay.innerHTML = "";
     }, 300);
   } else {
     overlay.style.display = "none";

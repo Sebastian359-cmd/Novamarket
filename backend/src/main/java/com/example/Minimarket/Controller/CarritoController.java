@@ -33,89 +33,98 @@ public class CarritoController {
         @Autowired
         private ProductoRepository productoRepository;
 
+        @PostMapping("/agregar")
+        public ResponseEntity<?> agregarProducto(@RequestBody Map<String, Object> payload) {
+                try {
+                        // Obtenemos los IDs del mapa (más seguro que confiar en objetos anidados)
+                        Map<String, Object> usuarioMap = (Map<String, Object>) payload.get("usuario");
+                        Map<String, Object> productoMap = (Map<String, Object>) payload.get("producto");
+                        Integer cantidad = (Integer) payload.get("cantidad");
 
-@PostMapping("/agregar")
-public ResponseEntity<?> agregarProducto(@RequestBody Map<String, Object> payload) {
-    try {
-        // Obtenemos los IDs del mapa (más seguro que confiar en objetos anidados)
-        Map<String, Object> usuarioMap = (Map<String, Object>) payload.get("usuario");
-        Map<String, Object> productoMap = (Map<String, Object>) payload.get("producto");
-        Integer cantidad = (Integer) payload.get("cantidad");
+                        Long uId = Long.valueOf(usuarioMap.get("id").toString());
+                        Long pId = Long.valueOf(productoMap.get("id").toString());
 
-        Long uId = Long.valueOf(usuarioMap.get("id").toString());
-        Long pId = Long.valueOf(productoMap.get("id").toString());
+                        // Buscamos
+                        Usuario usuario = usuarioRepository.findById(uId).orElseThrow();
+                        Producto producto = productoRepository.findById(pId).orElseThrow();
 
-        // Buscamos
-        Usuario usuario = usuarioRepository.findById(uId).orElseThrow();
-                Producto producto = productoRepository.findById(pId).orElseThrow();
-
-        // Lógica de existencia
-                Carrito existente = carritoRepository.findByUsuario_IdAndProducto_Id(uId, pId);
-                if (existente != null) {
-                existente.setCantidad(existente.getCantidad() + cantidad);
-                return ResponseEntity.ok(carritoRepository.save(existente));
-                }
-
-        Carrito nuevo = new Carrito();
-        nuevo.setUsuario(usuario);
-        nuevo.setProducto(producto);
-        nuevo.setCantidad(cantidad);
-        return ResponseEntity.ok(carritoRepository.save(nuevo));
-
-    } catch (Exception e) {
-        System.out.println("ERROR CRÍTICO: " + e.getMessage());
-        return ResponseEntity.badRequest().body("Error en el formato de datos: " + e.getMessage());
-    }
-}
-
-       @GetMapping("/{usuarioId}")
-public List<Carrito> obtenerCarrito(@PathVariable Long usuarioId) {
-
-    try{
-
-        List<Carrito> carrito =
-                carritoRepository.findByUsuario_IdOrderByIdAsc(usuarioId);
-
-                for (Carrito item : carrito) {
-
-                        Producto producto = item.getProducto();
-
-                        Promocion promo = promocionRepository
-                                        .findFirstByProductoIdAndActivaTrueOrderByIdDesc(producto.getId()).orElse(null);
-
-                        if (promo != null) {
-                                // Tomamos la primera promoción activa encontrada para aplicar el cálculo
-
-                                double precioFinal = producto.getPrecio();
-                                switch (promo.getTipo()) {
-                                        case "PORCENTAJE":
-                                                precioFinal = producto.getPrecio()
-                                                                - (producto.getPrecio() * promo.getValor() / 100);
-                                                break;
-                                        case "MONTO":
-                                                precioFinal = Math.max(0.01, producto.getPrecio() - promo.getValor());
-                                                break;
-                                        case "DOSXUNO":
-                                                precioFinal = producto.getPrecio();
-                                                break;
-                                }
-                                producto.setPrecioFinal(precioFinal);
-                        } else {
-                                producto.setPrecioFinal(producto.getPrecio());
+                        // Lógica de existencia
+                        Carrito existente = carritoRepository.findByUsuario_IdAndProducto_Id(uId, pId);
+                        if (existente != null) {
+                                existente.setCantidad(existente.getCantidad() + cantidad);
+                                return ResponseEntity.ok(carritoRepository.save(existente));
                         }
+
+                        Carrito nuevo = new Carrito();
+                        nuevo.setUsuario(usuario);
+                        nuevo.setProducto(producto);
+                        nuevo.setCantidad(cantidad);
+                        return ResponseEntity.ok(carritoRepository.save(nuevo));
+
+                } catch (Exception e) {
+                        System.out.println("ERROR CRÍTICO: " + e.getMessage());
+                        return ResponseEntity.badRequest().body("Error en el formato de datos: " + e.getMessage());
+                }
+        }
+
+        @GetMapping("/{usuarioId}")
+        public List<Carrito> obtenerCarrito(@PathVariable Long usuarioId) {
+
+                try {
+
+                        List<Carrito> carrito = carritoRepository.findByUsuario_IdOrderByIdAsc(usuarioId);
+
+                        for (Carrito item : carrito) {
+
+                                Producto producto = item.getProducto();
+
+                                Promocion promo = promocionRepository
+                                                .findFirstByProductoIdAndActivaTrueOrderByIdDesc(producto.getId())
+                                                .orElse(null);
+
+                                if (promo != null) {
+
+                                        producto.setPromocion(promo);
+
+                                        double precioFinal = producto.getPrecio();
+
+                                        switch (promo.getTipo()) {
+
+                                                case "PORCENTAJE":
+                                                        precioFinal = producto.getPrecio()
+                                                                        - (producto.getPrecio() * promo.getValor()
+                                                                                        / 100);
+                                                        break;
+
+                                                case "MONTO":
+                                                        precioFinal = Math.max(0.01,
+                                                                        producto.getPrecio() - promo.getValor());
+                                                        break;
+
+                                                case "DOSXUNO":
+                                                        precioFinal = producto.getPrecio();
+                                                        break;
+                                        }
+
+                                        producto.setPrecioFinal(precioFinal);
+
+                                } else {
+
+                                        producto.setPrecioFinal(producto.getPrecio());
+                                }
+                        }
+
+                        return carrito;
+
+                } catch (Exception e) {
+
+                        e.printStackTrace();
+
+                        throw e;
+
                 }
 
-                return carrito;
-
-    }catch(Exception e){
-
-        e.printStackTrace();
-
-        throw e;
-
-    }
-
-}
+        }
 
         @PutMapping("/{id}")
         public Carrito actualizarCantidad(

@@ -19,9 +19,7 @@ import com.example.Minimarket.Factory.MetodoPago;
 import com.example.Minimarket.Factory.MetodoPagoFactory;
 
 @RestController
-
 @RequestMapping("/api")
-
 @CrossOrigin(origins = "*")
 
 public class PagoController {

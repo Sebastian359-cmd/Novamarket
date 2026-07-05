@@ -23,8 +23,11 @@ public class Producto {
 
     private String nombre;
     private double precio;
+
     @Transient
     private Double precioFinal;
+    @Transient
+private Promocion promocion;    
     private String pais;
     private int stock;
 
@@ -39,6 +42,7 @@ public class Producto {
     @JoinColumn(name = "marca_id")
     private Marca marca;
 
+    
     public Producto() {
     }
 
@@ -120,6 +124,14 @@ public class Producto {
 
     public void setPrecioFinal(Double precioFinal) {
         this.precioFinal = precioFinal;
+    }
+
+    public Promocion getPromocion() {
+        return promocion;
+    }
+
+    public void setPromocion(Promocion promocion) {
+        this.promocion = promocion;
     }
 
 }

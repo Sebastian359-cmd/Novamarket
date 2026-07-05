@@ -11,88 +11,87 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 @RestController
 @RequestMapping("/api/promociones")
 @CrossOrigin("*")
 public class PromocionController {
 
-    @Autowired
-    private PromocionRepository promocionRepository;
-        
-    @Autowired
-    private ProductoRepository productoRepository;
+        @Autowired
+        private PromocionRepository promocionRepository;
 
-    @GetMapping
-    public List<Promocion> listarPromociones() {
+        @Autowired
+        private ProductoRepository productoRepository;
 
-        return promocionRepository.findAll();
-    }
+        @GetMapping
+        public List<Promocion> listarPromociones() {
 
-    @PostMapping
-    public Promocion crearPromocion(
-            @RequestBody PromocionRequest request) {
-
-        Producto producto = productoRepository.findById(
-                request.getProductoId()).orElseThrow();
-
-        if (request.getTipo().equals("MONTO") && request.getValor() >= producto.getPrecio()) {
-            throw new RuntimeException("El descuento no puede ser mayor al precio del producto");
+                return promocionRepository.findAll();
         }
 
-        Promocion promocion = new Promocion();
+        @PostMapping
+        public Promocion crearPromocion(
+                        @RequestBody PromocionRequest request) {
 
-        promocion.setProducto(
-                producto);
+                Producto producto = productoRepository.findById(
+                                request.getProductoId()).orElseThrow();
 
-        promocion.setNombre(
-                request.getNombre());
+                if (request.getTipo().equals("MONTO") && request.getValor() >= producto.getPrecio()) {
+                        throw new RuntimeException("El descuento no puede ser mayor al precio del producto");
+                }
 
-        promocion.setTipo(
-                request.getTipo());
+                Promocion promocion = new Promocion();
 
-        promocion.setValor(
-                request.getValor());
+                promocion.setProducto(
+                                producto);
 
-        return promocionRepository.save(
-                promocion);
-    }
+                promocion.setNombre(
+                                request.getNombre());
 
-    @DeleteMapping("/{id}")
-    public void eliminarPromocion(
-            @PathVariable Long id) {
+                promocion.setTipo(
+                                request.getTipo());
 
-        promocionRepository.deleteById(id);
-    }
+                promocion.setValor(
+                                request.getValor());
 
-    @PutMapping("/{id}/activar")
-    public Promocion activarPromocion(
-            @PathVariable Long id) {
+                return promocionRepository.save(
+                                promocion);
+        }
 
-        Promocion promocion = promocionRepository.findById(id)
-                .orElseThrow();
+        @DeleteMapping("/{id}")
+        public void eliminarPromocion(
+                        @PathVariable Long id) {
 
-        promocion.setActiva(true);
+                promocionRepository.deleteById(id);
+        }
 
-        return promocionRepository.save(promocion);
-    }
+        @PutMapping("/{id}/activar")
+        public Promocion activarPromocion(
+                        @PathVariable Long id) {
 
-    @PutMapping("/{id}/desactivar")
-    public Promocion desactivarPromocion(
-            @PathVariable Long id) {
+                Promocion promocion = promocionRepository.findById(id)
+                                .orElseThrow();
 
-        Promocion promocion = promocionRepository.findById(id)
-                .orElseThrow();
+                promocion.setActiva(true);
 
-        promocion.setActiva(false);
+                return promocionRepository.save(promocion);
+        }
 
-        return promocionRepository.save(promocion);
-    }
+        @PutMapping("/{id}/desactivar")
+        public Promocion desactivarPromocion(
+                        @PathVariable Long id) {
 
-    @GetMapping("/activas")
-    public List<Promocion> promocionesActivas() {
+                Promocion promocion = promocionRepository.findById(id)
+                                .orElseThrow();
 
-        return promocionRepository.findByActivaTrue();
-    }
+                promocion.setActiva(false);
+
+                return promocionRepository.save(promocion);
+        }
+
+        @GetMapping("/activas")
+        public List<Promocion> promocionesActivas() {
+
+                return promocionRepository.findByActivaTrue();
+        }
 
 }

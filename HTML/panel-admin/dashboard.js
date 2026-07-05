@@ -1,15 +1,12 @@
 async function mostrarDashboard() {
   try {
-    // 1. ACTIVAR EL LOADER: Le avisamos al administrador que estamos recolectando los datos
     Loader.mostrar();
 
-    // 2. PETICIONES AL SERVIDOR: Esperamos a que la caché se llene por completo
     await cargarProductosCache();
     await cargarUsuariosCache();
     await cargarComprasCache();
     await cargarPromocionesCache();
 
-    // 3. RENDERIZAR INTERFAZ: Ahora que los datos existen en "cache", pintamos el HTML
     document.getElementById("contenido").innerHTML = `
       <h2>Dashboard</h2>
 
@@ -54,7 +51,6 @@ async function mostrarDashboard() {
       </div>
     `;
 
-    // 4. GENERAR GRÁFICOS: Invocamos a Chart.js sobre los canvas ya renderizados
     crearGraficoEstados();
     crearGraficoCategorias();
     crearGraficoTopProductos();
@@ -66,14 +62,12 @@ async function mostrarDashboard() {
       Notificaciones.error("Error de Sincronización", "No se pudieron obtener las métricas de control.");
     }
     
-    // Dejamos un mensaje de rescate en el panel por si el backend se cae
     document.getElementById("contenido").innerHTML = `
       <div style="text-align: center; padding-top: 50px; color: #6c757d;">
         <p>No se pudo conectar con el servidor para armar los gráficos del Dashboard.</p>
       </div>
     `;
   } finally {
-    // 5. APAGAR EL LOADER: Pase lo que pase (éxito o error), destruimos la rueda de carga
     Loader.ocultar();
   }
 }
@@ -118,16 +112,14 @@ async function crearGraficoEstados() {
 }
 
 async function crearGraficoTopProductos() {
-    // 1. Llamamos al endpoint que creamos en el backend
     const respuesta = await fetch("http://localhost:8080/api/dashboard/top-productos");
-    const datosAPI = await respuesta.json(); // Devuelve la lista ya ordenada y limitada
+    const datosAPI = await respuesta.json(); 
 
     new Chart(
         document.getElementById("graficoTopProductos"),
         {
             type: "bar",
             data: {
-                // 2. Extraemos el nombre del producto y la cantidad directamente
                 labels: datosAPI.map(item => item.producto),
                 datasets: [{
                     label: "Unidades vendidas",

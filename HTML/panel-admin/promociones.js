@@ -247,7 +247,6 @@ async function crearPromocion() {
 
     Notificaciones.exitoLargo("Promoción creada");
 
-    // Limpieza estándar del formulario
     document.getElementById("promoNombre").value = "";
     document.getElementById("promoProducto").value = "";
     document.getElementById("buscarProductoPromo").value = "";

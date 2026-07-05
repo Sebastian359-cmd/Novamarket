@@ -16,7 +16,7 @@ async function cargarCarrito() {
       throw new Error("Error en el servidor al traer el carrito");
     }
 
-    carrito = await respuesta.json(); // <-- guardar en la variable global
+    carrito = await respuesta.json();
 
     renderCarrito(carrito);
   } catch (error) {
@@ -64,7 +64,15 @@ function renderCarrito() {
   carrito.forEach((p, index) => {
     const precioMostrar = p.producto.precioFinal ?? p.producto.precio;
 
-    const subtotal = precioMostrar * p.cantidad;
+    let subtotal;
+
+    if (p.producto.promocion?.tipo === "DOSXUNO") {
+      const pagados = Math.floor(p.cantidad / 2) + (p.cantidad % 2);
+
+      subtotal = pagados * p.producto.precio;
+    } else {
+      subtotal = precioMostrar * p.cantidad;
+    }
 
     total += subtotal;
 
@@ -237,7 +245,7 @@ async function aumentarCantidad(index) {
   } catch (e) {
     console.error(e);
 
-    cargarCarrito(); // recupera el estado real si hubo error
+    cargarCarrito(); 
   }
 }
 
@@ -276,17 +284,13 @@ async function eliminarProducto(index) {
 }
 
 function actualizarContador() {
+  const contador = document.getElementById("contador-carrito");
 
-    const contador = document.getElementById("contador-carrito");
+  if (!contador) return;
 
-    if (!contador) return;
+  const total = carrito.reduce((s, item) => s + item.cantidad, 0);
 
-    const total = carrito.reduce(
-        (s, item) => s + item.cantidad,
-        0
-    );
-
-    contador.textContent = total;
+  contador.textContent = total;
 }
 
 async function calcularTotal(totalBase) {

@@ -378,3 +378,279 @@ nav a:hover {
 
   background: #146c43;
 }
+.menu-usuario{
+
+    position:relative;
+    display:inline-block;
+
+}
+
+.btn-usuario{
+
+    border:none;
+    background:none;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+}
+
+.btn-usuario:hover{
+
+    color:#ffc107;
+
+}
+
+.dropdown-usuario{
+
+    position:absolute;
+    right:0;
+    top:120%;
+
+    width:220px;
+
+    background:#fff;
+
+    border-radius:12px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+
+    display:none;
+
+    overflow:hidden;
+
+    z-index:999;
+
+}
+
+.dropdown-usuario.mostrar{
+
+    display:block;
+
+}
+
+.dropdown-usuario a,
+.dropdown-usuario button{
+
+    width:100%;
+
+    border:none;
+
+    background:white;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:14px 18px;
+
+    text-decoration:none;
+
+    color:#333;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+    font-size:15px;
+
+}
+
+.dropdown-usuario a:hover,
+.dropdown-usuario button:hover{
+
+    background:#f3f3f3;
+
+}
+
+.dropdown-usuario i{
+
+    width:18px;
+    color:#198754;
+
+}
+.usuario-dropdown{
+    position:relative;
+    display:inline-block;
+}
+
+.usuario-btn{
+
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    padding:10px 16px;
+
+    background:#198754;
+
+    color:white;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+    transition:.3s;
+}
+
+.usuario-btn:hover{
+
+    background:#157347;
+
+}
+
+.usuario-menu{
+
+    position:absolute;
+
+    top:110%;
+
+    right:0;
+
+    min-width:220px;
+
+    background:white;
+
+    border-radius:12px;
+
+    overflow:hidden;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+
+    display:none;
+
+    z-index:999;
+
+}
+
+.usuario-menu a,
+.usuario-menu button{
+
+    width:100%;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:14px 18px;
+
+    border:none;
+
+    background:white;
+
+    color:#333;
+
+    text-decoration:none;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+    transition:.25s;
+}
+
+.usuario-menu a:hover,
+.usuario-menu button:hover{
+
+    background:#f5f5f5;
+
+}
+
+.usuario-menu button{
+
+    border-top:1px solid #eee;
+
+    color:#dc3545;
+
+}
+
+.usuario-dropdown.activo .usuario-menu{
+
+    display:block;
+
+}
+
+.btn-login,
+.btn-registro{
+
+    padding:10px 18px;
+
+    border-radius:30px;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s ease;
+
+    margin-left:10px;
+
+}
+
+/* Iniciar sesión */
+
+.btn-login{
+
+    background:transparent;
+
+    color:#fff;
+
+    border:2px solid #fff;
+
+}
+
+.btn-login:hover{
+
+    background:#fff;
+
+    color:#198754;
+
+    transform:translateY(-2px);
+
+    box-shadow:0 6px 15px rgba(255,255,255,.25);
+
+}
+
+/* Registrarse */
+
+.btn-registro{
+
+    background:#fff;
+
+    color:#198754;
+
+    border:2px solid #fff;
+
+}
+
+.btn-registro:hover{
+
+    background:#f4f4f4;
+
+    transform:translateY(-2px);
+
+    box-shadow:0 6px 15px rgba(255,255,255,.25);
+
+}
+
+/* Click */
+
+.btn-login:active,
+.btn-registro:active{
+
+    transform:scale(.97);
+
+}

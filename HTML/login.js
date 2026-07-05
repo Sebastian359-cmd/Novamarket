@@ -10,9 +10,7 @@ async function login(event) {
       body: JSON.stringify({ correo, password }),
     });
 
-    // 🌟 CORRECCIÓN DE SEGURIDAD: Si las credenciales fallan, Spring Boot suele devolver un error HTTP (401 o 404)
     if (!respuesta.ok) {
-      // Usamos las alertas de ui.js para que no dependa directamente de escribir "Swal" aquí
       Notificaciones.error("Acceso Denegado", "Correo o contraseña incorrecta. Inténtalo de nuevo.");
       return;
     }
@@ -26,7 +24,6 @@ async function login(event) {
 
     localStorage.setItem("usuario", JSON.stringify(usuario));
 
-    // Alerta de bienvenida corta utilizando la interfaz unificada
     Notificaciones.exitoCorto(`¡Bienvenido de nuevo, ${usuario.nombre}!`);
 
     setTimeout(() => {
@@ -44,7 +41,7 @@ async function login(event) {
 
   } catch (error) {
     console.error(error);
-    Notificaciones.error("Error de conexión", "No se pudo establecer contacto con el servidor.");
+    Notificaciones.error("Contraseña o Correo Incorrecto", "Inténtalo más tarde.");
   }
 }
 
@@ -74,7 +71,6 @@ async function registrar(event) {
       cerrarRegistro();
     }
 
-    // Usamos la alerta global de éxito
     Notificaciones.exitoCorto(`¡Registro Exitoso! Bienvenido, ${usuario.nombre}.`);
 
     if (typeof renderAuth === "function") {
@@ -82,7 +78,7 @@ async function registrar(event) {
     }
   } catch (error) {
     console.error(error);
-    Notificaciones.error("Error de conexión", "No se pudo conectar con el servidor. Inténtalo más tarde.");
+    Notificaciones.error("Contraseña o Correo Incorrecto", "Inténtalo más tarde.");
   }
 }
 

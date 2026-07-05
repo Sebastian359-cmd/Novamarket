@@ -114,7 +114,6 @@ function renderProductos(lista) {
     try {
       if (!p) return;
 
-      // 1. Lógica de Promociones (fuera del card HTML)
       let etiquetaPromoHTML = "";
       if (p.promocion) {
         switch (p.promocion.tipo) {
@@ -124,7 +123,6 @@ function renderProductos(lista) {
         }
       }
 
-      // 2. Precios
       const esPromo = p.precioFinal && p.precioFinal < p.precio;
       const precioMostrado = esPromo ? p.precioFinal.toFixed(2) : p.precio.toFixed(2);
       
@@ -132,15 +130,11 @@ function renderProductos(lista) {
         ? `<p class="precio-antiguo">S/ ${p.precio.toFixed(2)}</p><p class="precio-promocion">S/ ${precioMostrado}</p>`
         : `<p class="precio">S/ ${p.precio.toFixed(2)}</p>`;
 
-      // Inicializar cantidad si no existe
       if (!cantidades[p.id]) cantidades[p.id] = 1;
 
-      // 3. Crear el elemento
       const card = document.createElement("div");
       card.classList.add("producto-card");
       
-      // NOTA: Usar comillas simples para nombres puede causar errores si el nombre las incluye
-      // Se recomienda escapar nombres si es posible.
       card.innerHTML = `
         <div class="etiquetas-card">
             <span class="tag-esquina">${p.categoria?.nombre || "General"}</span>
@@ -403,9 +397,9 @@ async function agregarAlCarrito(idProducto, cantidad = 1) {
 
     const Toast = Swal.mixin({
       toast: true,
-      position: "top-end", // Aparece en la esquina superior derecha
+      position: "top-end", 
       showConfirmButton: false,
-      timer: 2000, // Se cierra automáticamente en 2 segundos
+      timer: 2000, 
       timerProgressBar: true,
       didOpen: (toast) => {
         toast.addEventListener("mouseenter", Swal.stopTimer);

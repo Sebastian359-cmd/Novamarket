@@ -16,7 +16,6 @@ async function mostrarUsuarios() {
 
     const usuarios = cache.usuarios;
 
-    // Estructura contenedora idéntica al panel de promociones
     let html = `
     <div class="gestion-seccion">
       <h2>Panel de Usuarios</h2>
@@ -35,7 +34,6 @@ async function mostrarUsuarios() {
     `;
 
     usuarios.forEach((usuario) => {
-      // Definimos un estilo de badge según el rol del usuario
       const esAdmin = usuario.rol === "ADMIN";
       const badgeRol = esAdmin 
         ? `<span class="badge badge-activo" style="background-color: #e0cffc; color: #6610f2; font-weight: bold;">ADMIN</span>` 
