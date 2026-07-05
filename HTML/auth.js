@@ -43,6 +43,3 @@ function logout() {
 }
 
 document.addEventListener("DOMContentLoaded", renderAuth);
-
-window.login = login;
-window.registrar = registrar;

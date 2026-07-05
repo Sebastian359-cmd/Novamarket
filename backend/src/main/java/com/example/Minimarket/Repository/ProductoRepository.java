@@ -14,11 +14,22 @@ import java.util.List;
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
     @Query("""
-        select p 
-        from Producto p 
-        join fetch p.marca 
-        join fetch p.categoria 
+        select p
+        from Producto p
+        join fetch p.marca
+        join fetch p.categoria
         order by p.id asc
     """)
     List<Producto> findAllWithMarcaAndCategoria();
+
+
+    @Query("""
+        SELECT
+            p.categoria.nombre,
+            COUNT(p)
+        FROM Producto p
+        GROUP BY p.categoria.nombre
+    """)
+    List<Object[]> productosPorCategoria();
+
 }

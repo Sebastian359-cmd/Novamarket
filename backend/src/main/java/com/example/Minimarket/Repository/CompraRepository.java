@@ -5,6 +5,6 @@ import com.example.Minimarket.Tablas.Compra;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CompraRepository
-        extends JpaRepository<Compra, Long> {
-
+                extends JpaRepository<Compra, Long> {
+        long countByEstado(Integer estado);
 }

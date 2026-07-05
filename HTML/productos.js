@@ -13,9 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".categoria").forEach((checkbox) => {
     checkbox.addEventListener("change", function () {
-      // Desmarca las demás categorías
       document.querySelectorAll(".categoria").forEach((cb) => {
-        // Si NO es el checkbox actual
         if (cb !== this) {
           cb.checked = false;
         }
@@ -77,20 +75,22 @@ function aplicarFiltros() {
   renderProductos(filtrados);
 }
 
-function cargarProductos() {
-  fetch(API)
-    .then((res) => res.json())
+async function cargarProductos() {
+    console.log("Inicio: La tienda está cargando...");
+    
+    try {
+        const respuesta = await fetch("http://localhost:8080/api/productos");
+        
+        const productos = await respuesta.json();
+        
+        renderProductos(productos); 
 
-    .then((data) => {
-      productos = data;
-
-      generarMarcas();
-
-      renderProductos(productos);
-    })
-
-    .catch((err) => console.error("Error al cargar productos:", err));
+    } catch (error) {
+        console.error("Error crítico al cargar la tienda:", error);
+    }
 }
+
+document.addEventListener("DOMContentLoaded", cargarProductos);
 
 function generarMarcas() {
   const contenedor = document.getElementById("contenedorMarcas");
@@ -136,258 +136,157 @@ function generarMarcas() {
 
 function renderProductos(lista) {
   const container = document.getElementById("productosContainer");
+  
+  if (!container) {
+    console.error("ERROR: No encontré el elemento con ID 'productosContainer'");
+    return;
+  }
 
-  if (!container) return;
+  container.innerHTML = ""; // Limpiar antes de dibujar
 
-  container.innerHTML = "";
-
-  if (lista.length === 0) {
-    container.innerHTML = `
-      <div style="
-          text-align:center;
-          padding:40px;
-          color:gray;
-      ">
-          No se encontraron productos.
-      </div>
-    `;
-
+  if (!lista || lista.length === 0) {
+    container.innerHTML = `<div style="text-align:center; padding:40px; color:gray;">No se encontraron productos.</div>`;
     return;
   }
 
   lista.forEach((p) => {
-    const card = document.createElement("div");
+    try {
+      // 1. Validar que p no sea null
+      if (!p) return;
 
-    card.classList.add("producto-card");
+      // 2. Preparar variables básicas
+      let etiquetaPromoHTML = "";
+      const imagen = p.imageUrl || "../img/default.png";
+      
+      // Inicializar cantidad si no existe
+      if (typeof cantidades === 'undefined') cantidades = {};
+      if (!cantidades[p.id]) cantidades[p.id] = 1;
 
-    const imagen = p.imageUrl || "../img/default.png";
+      // 3. Lógica de Promociones (Asegurando que p.promocion exista)
+      if (p.promocion) {
+        if (p.promocion.tipo === "PORCENTAJE") {
+          etiquetaPromoHTML = `<span class="tag-promo porcentaje">-${p.promocion.valor}%</span>`;
+        } else if (p.promocion.tipo === "MONTO") {
+          etiquetaPromoHTML = `<span class="tag-promo descuento">S/ -${p.promocion.valor}</span>`;
+        } else if (p.promocion.tipo === "2X1") {
+          etiquetaPromoHTML = `<span class="tag-promo combo-2x1">2x1</span>`;
+        }
+      } else {
+        etiquetaPromoHTML = `<span class="tag-esquina">${p.categoria ? p.categoria.nombre : "General"}</span>`;
+      }
 
-    if (!cantidades[p.id]) {
-      cantidades[p.id] = 1;
-    }
+      // 4. Calcular precio HTML (Simplificado para evitar errores)
+      const precioMostrado = (p.precioFinal && p.precioFinal < p.precio) ? p.precioFinal.toFixed(2) : p.precio.toFixed(2);
+      const esPromo = p.precioFinal && p.precioFinal < p.precio;
+      
+      let precioHTML = esPromo 
+        ? `<p class="precio-antiguo">S/ ${p.precio.toFixed(2)}</p><p class="precio-promocion">S/ ${precioMostrado}</p>`
+        : `<p class="precio">S/ ${p.precio.toFixed(2)}</p>`;
 
-    let precioHTML = "";
-
-    if (p.precioFinal && p.precioFinal < p.precio) {
-      precioHTML = `
-
-        <p class="precio-antiguo"> S/ ${p.precio.toFixed(2)} </p>
-
-        <p class="precio-promocion"> S/ ${p.precioFinal.toFixed(2)} </p>
-
+      // 5. Construcción de la card
+      const card = document.createElement("div");
+      card.classList.add("producto-card");
+      card.innerHTML = `
+        ${etiquetaPromoHTML}
+        <div class="card-imagen"><img src="${imagen}" alt="${p.nombre}"></div>
+        <div class="card-info">
+            <div class="card-tags"><span class="tag-marca">${p.marca ? p.marca.nombre : "Sin marca"}</span></div>
+            <h3>${p.nombre}</h3>
+            <div class="card-bottom">
+                <div class="info-extra">${precioHTML}<p class="stock"> Stock: ${p.stock} </p></div>
+                <div class="acciones-producto">
+                    <div class="selector-cantidad">
+                        <button onclick="event.stopPropagation(); cambiarCantidad(-1, ${p.id});">-</button>
+                        <span id="cantidad-${p.id}">${cantidades[p.id]}</span>
+                        <button onclick="event.stopPropagation(); cambiarCantidad(1, ${p.id});">+</button>
+                    </div>
+                    <button class="btn-agregar" onclick="event.stopPropagation(); agregarAlCarrito(${p.id}, cantidades[${p.id}]);">
+                        Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
       `;
-    } else {
-      precioHTML = `
-      <p class="precio">
-            S/ ${p.precio.toFixed(2)}
-        </p>
-        `;
+
+      card.addEventListener("click", () => verDetalle(p));
+      container.appendChild(card);
+
+    } catch (e) {
+      console.error("Error dibujando producto ID " + p.id, e);
     }
-
-    card.innerHTML = `
-
-      <span class="tag-esquina">
-          ${p.categoria ? p.categoria.nombre : "General"}
-      </span>
-
-      <div class="card-imagen">
-
-          <img src="${imagen}" alt="${p.nombre}">
-
-      </div>
-
-      <div class="card-info">
-
-          <div class="card-tags">
-
-              <span class="tag-marca"> ${p.marca ? p.marca.nombre : "Sin marca"}</span>
-
-          </div>
-
-          <h3>
-              ${p.nombre}
-          </h3>
-
-          <div class="card-bottom">
-
-              <div class="info-extra">
-
-                  ${precioHTML}
-
-                  <p class="stock"> Stock: ${p.stock} </p>
-
-                        </div>
-                        <div class="acciones-producto">
-              
-                        <div class="selector-cantidad">
-                            <button
-                                onclick="
-                                    event.stopPropagation();
-                                    cambiarCantidad(-1, ${p.id});
-                                "
-                            >
-                                -
-                            </button>
-
-                            <span id="cantidad-${p.id}">
-                                ${cantidades[p.id]}
-                            </span>
-
-                            <button
-                                onclick="
-                                    event.stopPropagation();
-                                    cambiarCantidad(1, ${p.id});
-                                "
-                            >
-                                +
-                            </button>
-
-                        </div>
-
-                        <button
-                            class="btn-agregar"
-                            onclick="
-                                event.stopPropagation();
-                                agregarAlCarrito(
-                                    ${p.id},
-                                    cantidades[${p.id}]
-                                );
-                            "
-                        >
-                            Agregar
-                        </button>
-          </div>
-          </div>
-      </div>
-    `;
-
-    card.addEventListener("click", () => verDetalle(p));
-
-    container.appendChild(card);
   });
 }
 
 function verDetalle(p) {
   const container = document.getElementById("modal-content-body");
-
   if (!container) return;
 
   const imagen = p.imageUrl || "../img/default.png";
 
-  const precioViejo = (p.precio * 1.25).toFixed(2);
+  // 🌟 CORRECCIÓN: Si no hay precio de oferta, mostramos el precio normal de forma segura
+  let precioModalHTML = "";
+  if (p.precioFinal && p.precioFinal < p.precio) {
+    precioModalHTML = `
+      <p class="precio-antiguo">S/ ${p.precio.toFixed(2)}</p>
+      <br>
+      <p class="precio-oferta">S/ ${p.precioFinal.toFixed(2)}</p>
+    `;
+  } else {
+    precioModalHTML = `
+      <p class="precio-oferta">S/ ${p.precio.toFixed(2)}</p>
+    `;
+  }
 
   container.innerHTML = `
         <div class="container-fluid">
-
             <div class="row">
-
                 <div class="col-md-6 p-4 d-flex align-items-center justify-content-center">
-
-                    <img src="${imagen}"
-                        class="img-fluid"
-                        style="max-height: 380px;"
-                        alt="${p.nombre}">
-
+                    <img src="${imagen}" class="img-fluid" style="max-height: 380px;" alt="${p.nombre}">
                 </div>
 
                 <div class="col-md-6 p-4">
-
                     <p class="text-success mb-1 fw-bold">
                         ${p.marca ? p.marca.nombre : "Marca"}
                     </p>
 
-                    <h3 class="fw-bold mb-3">
-                        ${p.nombre}
-                    </h3>
+                    <h3 class="fw-bold mb-3">${p.nombre}</h3>
 
                     <div class="mb-3">
-
-                        <p class="precio-antiguo">
-                                    S/ ${p.precio.toFixed(2)}
-                                    </p>
-
-                        <br>
-
-                        <p class="precio-oferta">
-                                S/ ${p.precioFinal.toFixed(2)}
-                                    </p>
-
+                        ${precioModalHTML}
                     </div>
 
-                    <p class="small text-muted mb-2">
-                        Seleccione las cantidades
-                    </p>
+                    <p class="small text-muted mb-2">Seleccione las cantidades</p>
 
                     <div class="mb-4">
-
-                        <label class="small fw-bold d-block mb-2">
-                            Cantidad
-                        </label>
-
+                        <label class="small fw-bold d-block mb-2">Cantidad</label>
                         <div class="selector-cantidad">
-
-                            <button
-                                type="button"
-                                onclick="cambiarCantidad(-1)">
-                                -
-                            </button>
-
-                            <input
-                                type="text"
-                                id="cantidadProducto"
-                                value="1"
-                                readonly>
-
-                            <button
-                                type="button"
-                                onclick="cambiarCantidad(1)">
-                                +
-                            </button>
-
+                            <button type="button" onclick="cambiarCantidad(-1)">-</button>
+                            <input type="text" id="cantidadProducto" value="1" readonly>
+                            <button type="button" onclick="cambiarCantidad(1)">+</button>
                         </div>
-
                     </div>
 
-                    <button
-                        class="btn btn-dark w-100 rounded-0 py-2 mb-4"
-                        onclick="agregarAlCarrito(
-                            ${p.id},
-                            parseInt(document.getElementById('cantidadProducto').value)
-                        )">
-
+                    <button class="btn btn-dark w-100 rounded-0 py-2 mb-4" 
+                            onclick="agregarAlCarrito(${p.id}, parseInt(document.getElementById('cantidadProducto').value))">
                         Agregar al carrito
-
                     </button>
 
-
                     <div class="border-top pt-3">
-
-                        <p class="fw-bold small mb-1">
-                            Descripción del producto:
-                        </p>
-
+                        <p class="fw-bold small mb-1">Descripción del producto:</p>
                         <p class="text-muted" style="font-size: 0.85rem;">
                             ${p.descripcion || "Sin descripción disponible."}
                         </p>
-
                         <p class="small">
-                            <strong>Origen:</strong>
-                            ${p.país || "No especificado"}
+                            <strong>Origen:</strong> ${p.pais || p.país || "No especificado"}
                         </p>
-
                     </div>
                 </div>
             </div>
         </div>
     `;
 
-  // Buscar modal Bootstrap
   const modalElement = document.getElementById("productModal");
-
-  // Crear modal
   const myModal = new bootstrap.Modal(modalElement);
-
-  // Mostrar modal
   myModal.show();
 }
 
@@ -433,20 +332,12 @@ async function agregarAlCarrito(idProducto, cantidad = 1) {
   try {
     const respuesta = await fetch("http://localhost:8080/api/carrito/agregar", {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
       },
-
       body: JSON.stringify({
-        usuario: {
-          id: usuario.id,
-        },
-
-        producto: {
-          id: idProducto,
-        },
-
+        usuario: { id: usuario.id },
+        producto: { id: idProducto },
         cantidad: cantidad,
       }),
     });
@@ -455,46 +346,69 @@ async function agregarAlCarrito(idProducto, cantidad = 1) {
       throw new Error("Error al agregar producto");
     }
 
-    showToast("Producto agregado");
+    const Toast = Swal.mixin({
+      toast: true,
+      position: "top-end", // Aparece en la esquina superior derecha
+      showConfirmButton: false,
+      timer: 2000, // Se cierra automáticamente en 2 segundos
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+      },
+    });
+
+    Toast.fire({
+      icon: "success",
+      title: "Producto agregado al carrito",
+    });
 
     actualizarContador();
   } catch (error) {
     console.error(error);
 
-    alert("No se pudo agregar al carrito");
+    Swal.fire({
+      icon: "error",
+      title: "No se pudo agregar",
+      text: "Hubo un problema al comunicar con el servidor.",
+      confirmButtonColor: "#dc3545",
+    });
   }
+  
 }
 
 async function actualizarContador() {
-  const contador = document.querySelector(".contador-carrito");
 
-  if (!contador) return;
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-  const usuario = JSON.parse(localStorage.getItem("usuario"));
+    if (!usuario) return;
 
-  if (!usuario) {
-    contador.innerHTML = 0;
+    try {
 
-    return;
-  }
+        const respuesta = await fetch(`http://localhost:8080/api/carrito/${usuario.id}`);
 
-  try {
-    const respuesta = await fetch(
-      `http://localhost:8080/api/carrito/${usuario.id}`,
-    );
+        if (!respuesta.ok) {
+            throw new Error("No se pudo obtener el contador del carrito");
+        }
 
-    const carrito = await respuesta.json();
+        const carrito = await respuesta.json();
 
-    let total = 0;
+        console.log("Carrito:", carrito);
 
-    carrito.forEach((item) => {
-      total += item.cantidad;
-    });
+        const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
 
-    contador.innerHTML = total;
-  } catch (error) {
-    console.error(error);
-  }
+        console.log("Total:", totalItems);
+
+        const contador = document.getElementById("contador-carrito");
+
+        console.log("Elemento:", contador);
+
+        contador.textContent = totalItems;
+
+    } catch (e) {
+        console.error(e);
+    }
+
 }
 
 document.addEventListener("DOMContentLoaded", actualizarContador);

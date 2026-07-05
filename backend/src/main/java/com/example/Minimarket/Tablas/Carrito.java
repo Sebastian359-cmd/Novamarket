@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 @Entity
 @Table(name = "carrito")
 public class Carrito {
@@ -12,15 +15,37 @@ public class Carrito {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+   @ManyToOne
     @JoinColumn(name = "usuario_id")
+    @JsonIgnore 
     private Usuario usuario;
 
     @ManyToOne
     @JoinColumn(name = "producto_id")
     private Producto producto;
+    
+    @Transient 
+    private Long usuarioId;
 
+    @Transient
+    private Long productoId;
     private int cantidad;
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
+    }
+
+    public Long getProductoId() {
+        return productoId;
+    }
+
+    public void setProductoId(Long productoId) {
+        this.productoId = productoId;
+    }
 
     private LocalDateTime fecha_agregado;
 

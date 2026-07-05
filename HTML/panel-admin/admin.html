@@ -6,83 +6,227 @@
     <title>Panel Administrador</title>
 
     <link rel="stylesheet" href="admin.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css"
+    />
   </head>
   <body>
     <aside class="sidebar">
       <h2>NovaMarket</h2>
 
       <button onclick="mostrarDashboard()">Dashboard</button>
-
       <button onclick="mostrarProductos()">Productos</button>
-
       <button onclick="mostrarUsuarios()">Usuarios</button>
-
       <button onclick="mostrarCompras()">Compras</button>
-
       <button onclick="mostrarPromociones()">Promociones</button>
-
       <button onclick="cerrarSesion()">Cerrar Sesión</button>
     </aside>
 
     <main id="contenido">
       <h1>Panel Administrador</h1>
-
       <p>Bienvenido administrador.</p>
     </main>
 
     <div id="modalProducto" class="modal">
       <div class="modal-contenido">
-        <h2>Producto</h2>
+        <h2>Gestionar Producto</h2>
+        <hr class="modal-separador" />
 
         <input type="hidden" id="idProducto" />
 
-        <input type="text" id="nombreProducto" placeholder="Nombre" />
+        <div class="modal-grid">
+          <div class="form-grupo col-full">
+            <label for="nombreProducto" class="form-label"
+              >Nombre del Producto</label
+            >
+            <input
+              type="text"
+              id="nombreProducto"
+              class="form-control"
+              placeholder="Ej. Arroz Integral 1kg"
+            />
+          </div>
 
-        <input type="number" id="precioProducto" placeholder="Precio" />
+          <div class="form-grupo">
+            <label for="precioProducto" class="form-label">Precio (S/)</label>
+            <input
+              type="number"
+              id="precioProducto"
+              class="form-control"
+              placeholder="0.00"
+              step="0.1"
+            />
+          </div>
 
-        <input type="text" id="paisProducto" placeholder="País" />
+          <div class="form-grupo">
+            <label for="stockProducto" class="form-label">Stock Inicial</label>
+            <input
+              type="number"
+              id="stockProducto"
+              class="form-control"
+              placeholder="Añadir cantidad"
+            />
+          </div>
 
-        <input type="number" id="stockProducto" placeholder="Stock" />
+          <div class="form-grupo">
+            <label for="paisProducto" class="form-label">País de Origen</label>
+            <input
+              type="text"
+              id="paisProducto"
+              class="form-control"
+              placeholder="Ej. Perú"
+            />
+          </div>
 
-        <textarea id="descripcionProducto" placeholder="Descripción"></textarea>
+          <div class="form-grupo col-full">
+            <label for="descripcionProducto" class="form-label"
+              >Descripción</label
+            >
+            <textarea
+              id="descripcionProducto"
+              class="form-control"
+              rows="3"
+              placeholder="Breve descripción del producto..."
+            ></textarea>
+          </div>
 
-        <input type="text" id="imagenProducto" placeholder="URL Imagen" />
+          <div class="form-grupo col-full">
+            <label for="imagenProducto" class="form-label"
+              >URL de la Imagen</label
+            >
+            <input
+              type="text"
+              id="imagenProducto"
+              class="form-control"
+              placeholder="https://ejemplo.com/imagen.jpg"
+            />
+          </div>
 
-        <select id="categoriaProducto"></select>
+          <div class="form-grupo col-half">
+            <label for="categoriaProducto" class="form-label">Categoría</label>
+            <div class="input-grupo-boton">
+              <select id="categoriaProducto" class="form-select"></select>
+              <button
+                type="button"
+                class="btn-accion-secundario"
+                onclick="abrirModalCategoria()"
+                title="Añadir Nueva Categoría"
+              >
+                +
+              </button>
+            </div>
+          </div>
 
-        <select id="marcaProducto"></select>
+          <div class="form-grupo col-half">
+            <label for="marcaProducto" class="form-label">Marca</label>
+            <div class="input-grupo-boton">
+              <select id="marcaProducto" class="form-select"></select>
+              <button
+                type="button"
+                class="btn-accion-secundario"
+                onclick="abrirModalMarca()"
+                title="Añadir Nueva Marca"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
 
-        <button onclick="abrirModalMarca()">+ Nueva Marca</button>
-
-        <button id="btnGuardarProducto" onclick="guardarProducto()">Guardar</button>
-
-        <button onclick="cerrarModalProducto()">Cancelar</button>
+        <div class="modal-acciones">
+          <button
+            type="button"
+            class="btn-cancelar"
+            onclick="cerrarModalProducto()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            id="btnGuardarProducto"
+            class="btn-guardar"
+            onclick="guardarProducto()"
+          >
+            Guardar Producto
+          </button>
+        </div>
       </div>
     </div>
-<div id="modalMarca" class="modal">
 
-    <div class="modal-contenido">
-
+    <div id="modalMarca" class="modal">
+      <div class="modal-contenido" style="max-width: 400px">
         <h2>Nueva Marca</h2>
-
-        <input
+        <hr class="modal-separador" />
+        <div class="form-grupo" style="margin-bottom: 20px">
+          <label for="nombreMarca" class="form-label">Nombre de la Marca</label>
+          <input
             type="text"
             id="nombreMarca"
-            placeholder="Nombre de la marca"
-        >
-
-        <button onclick="guardarMarca()">
-            Guardar
-        </button>
-
-        <button onclick="cerrarModalMarca()">
+            class="form-control"
+            placeholder="Ej. Nestlé, Gloria..."
+          />
+        </div>
+        <div class="modal-acciones">
+          <button
+            type="button"
+            class="btn-cancelar"
+            onclick="cerrarModalMarca()"
+          >
             Cancelar
-        </button>
-
+          </button>
+          <button type="button" class="btn-guardar" onclick="guardarMarca()">
+            Guardar Marca
+          </button>
+        </div>
+      </div>
     </div>
 
-</div>
+    <div id="modalCategoria" class="modal">
+      <div class="modal-contenido" style="max-width: 400px">
+        <h2>Nueva Categoría</h2>
+        <hr class="modal-separador" />
+        <div class="form-grupo" style="margin-bottom: 20px">
+          <label for="nombreCategoria" class="form-label"
+            >Nombre de la Categoría</label
+          >
+          <input
+            type="text"
+            id="nombreCategoria"
+            class="form-control"
+            placeholder="Ej. Bebidas, Lácteos..."
+          />
+        </div>
+        <div class="modal-acciones">
+          <button
+            type="button"
+            class="btn-cancelar"
+            onclick="cerrarModalCategoria()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-guardar"
+            onclick="guardarCategoria()"
+          >
+            Guardar Categoría
+          </button>
+        </div>
+      </div>
+    </div>
 
+    <script src="cache.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../ui.js"></script>
     <script src="admin.js"></script>
+    <script src="categorias.js"></script>
+    <script src="compras.js"></script>
+    <script src="marcas.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="productos.js"></script>
+    <script src="promociones.js"></script>
+    <script src="usuarios.js"></script>
   </body>
 </html>

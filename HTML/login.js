@@ -1,9 +1,7 @@
 async function login(event) {
-
-    event.preventDefault();
+  event.preventDefault();
   const correo = document.getElementById("correoLogin").value;
   const password = document.getElementById("passwordLogin").value;
-  const mensaje = document.getElementById("mensaje");
 
   try {
     const respuesta = await fetch("http://localhost:8080/api/usuarios/login", {
@@ -12,14 +10,24 @@ async function login(event) {
       body: JSON.stringify({ correo, password }),
     });
 
+    // 🌟 CORRECCIÓN DE SEGURIDAD: Si las credenciales fallan, Spring Boot suele devolver un error HTTP (401 o 404)
+    if (!respuesta.ok) {
+      // Usamos las alertas de ui.js para que no dependa directamente de escribir "Swal" aquí
+      Notificaciones.error("Acceso Denegado", "Correo o contraseña incorrecta. Inténtalo de nuevo.");
+      return;
+    }
+
     const usuario = await respuesta.json();
 
     if (!usuario) {
-      mensaje.textContent = "Usuario no encontrado";
+      Notificaciones.advertencia("Usuario no encontrado", "Por favor, verifica tus datos de acceso.");
       return;
     }
 
     localStorage.setItem("usuario", JSON.stringify(usuario));
+
+    // Alerta de bienvenida corta utilizando la interfaz unificada
+    Notificaciones.exitoCorto(`¡Bienvenido de nuevo, ${usuario.nombre}!`);
 
     setTimeout(() => {
       if (usuario.rol === "ADMIN") {
@@ -28,58 +36,53 @@ async function login(event) {
         if (typeof renderAuth === "function") {
           renderAuth();
         }
-
         if (typeof cerrarLogin === "function") {
           cerrarLogin();
         }
-
-        showToast("Bienvenido " + usuario.nombre);
       }
-    }, 800);
+    }, 1500);
+
   } catch (error) {
     console.error(error);
-    mensaje.textContent = "Correo o Contraseña incorrecta";
+    Notificaciones.error("Error de conexión", "No se pudo establecer contacto con el servidor.");
   }
 }
 
 async function registrar(event) {
-  // Evita que el formulario recargue la página al hacer submit
   event.preventDefault();
 
   const nombre = document.getElementById("nombreRegistro").value;
   const correo = document.getElementById("correoRegistro").value;
   const password = document.getElementById("passwordRegistro").value;
-  const mensaje = document.getElementById("mensajeRegistro");
 
   try {
-    const respuesta = await fetch(
-      "http://localhost:8080/api/usuarios/registro",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, correo, password }),
-      },
-    );
+    const respuesta = await fetch("http://localhost:8080/api/usuarios/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, correo, password }),
+    });
 
     if (!respuesta.ok) {
-      mensaje.textContent = "Error al registrar (correo ya existe)";
+      Notificaciones.advertencia("No se pudo registrar", "El correo electrónico ingresado ya se encuentra registrado.");
       return;
     }
 
     const usuario = await respuesta.json();
-
     localStorage.setItem("usuario", JSON.stringify(usuario));
 
-    cerrarRegistro();
+    if (typeof cerrarRegistro === "function") {
+      cerrarRegistro();
+    }
 
-    showToast("Registro exitoso. Bienvenido " + usuario.nombre);
+    // Usamos la alerta global de éxito
+    Notificaciones.exitoCorto(`¡Registro Exitoso! Bienvenido, ${usuario.nombre}.`);
 
     if (typeof renderAuth === "function") {
       renderAuth();
     }
   } catch (error) {
     console.error(error);
-    mensaje.textContent = "Error de conexión";
+    Notificaciones.error("Error de conexión", "No se pudo conectar con el servidor. Inténtalo más tarde.");
   }
 }
 

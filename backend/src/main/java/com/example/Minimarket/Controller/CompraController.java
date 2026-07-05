@@ -47,7 +47,7 @@ public class CompraController {
 
                 Usuario usuario = usuarioRepository.findById(request.getUsuarioId()).get();
 
-                List<Carrito> carrito = carritoRepository.findByUsuarioIdOrderByIdAsc(usuario.getId());
+                List<Carrito> carrito = carritoRepository.findByUsuario_IdOrderByIdAsc(usuario.getId());
 
                 double totalProductos = 0;
                 List<Promocion> promociones = promocionRepository.findByActivaTrue();
@@ -67,23 +67,30 @@ public class CompraController {
                         if (promo != null) {
                                 switch (promo.getTipo()) {
                                         case "PORCENTAJE":
-                                                precioFinal = producto.getPrecio() - (producto.getPrecio() * promo.getValor() / 100);
+                                                precioFinal = producto.getPrecio()
+                                                                - (producto.getPrecio() * promo.getValor() / 100);
                                                 break;
                                         case "MONTO":
                                                 precioFinal = producto.getPrecio() - promo.getValor();
                                                 break;
                                         case "DOSXUNO":
-                                                // Lógica para 2x1: Paga la mitad de los pares, más el residuo impar
+                                                // 🌟 SOLUCIÓN DIRECTA: Calculamos el total del lote sin divisiones
+                                                // peligrosas
                                                 int cant = item.getCantidad();
-                                                int pagados = (cant / 2) + (cant % 2);
-                                                precioFinal = (pagados * producto.getPrecio()) / cant;
+                                                if (cant > 0) {
+                                                        int pagados = (cant / 2) + (cant % 2);
+                                                        totalProductos += pagados * producto.getPrecio();
+                                                        // El precio unitario equivalente para guardar en el detalle del
+                                                        // historial
+                                                        precioFinal = (pagados * producto.getPrecio()) / (double) cant;
+                                                } else {
+                                                        precioFinal = producto.getPrecio();
+                                                }
                                                 break;
                                 }
                         }
 
-                        // Guardamos temporalmente el precio con descuento calculado en el item del carrito
-                        // para usarlo más abajo en los detalles de compra
-                        item.getProducto().setPrecio(precioFinal); 
+                        item.getProducto().setPrecio(precioFinal);
 
                         totalProductos += precioFinal * item.getCantidad();
                 }
@@ -119,9 +126,9 @@ public class CompraController {
                         detalle.setCompra(compra);
                         detalle.setProducto(item.getProducto());
                         detalle.setCantidad(item.getCantidad());
-                        
+
                         // Ahora sí guarda el precio rebajado real en el historial de la compra
-                        detalle.setPrecio_unitario(item.getProducto().getPrecio()); 
+                        detalle.setPrecio_unitario(item.getProducto().getPrecio());
 
                         detalleCompraRepository.save(detalle);
 
