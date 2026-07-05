@@ -62,7 +62,7 @@ public class ProductoController {
                         }
                     }
 
-                    return new ProductoResponse(producto, precioFinal);
+                    return new ProductoResponse(producto, precioFinal, promo);
                 })
                 .collect(Collectors.toList());
     }

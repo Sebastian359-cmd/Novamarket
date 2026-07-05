@@ -3,6 +3,7 @@ package com.example.Minimarket.DTO;
 import com.example.Minimarket.Tablas.Categoria;
 import com.example.Minimarket.Tablas.Marca;
 import com.example.Minimarket.Tablas.Producto;
+import com.example.Minimarket.Tablas.Promocion;
 
 public class ProductoResponse {
 
@@ -14,10 +15,12 @@ public class ProductoResponse {
     private Integer stock;
     private Marca marca;
     private Categoria categoria;
+    private Promocion promocion;
 
     public ProductoResponse(
             Producto producto,
-            Double precioFinal) {
+            Double precioFinal,
+            Promocion promocion) {
 
         this.id = producto.getId();
         this.nombre = producto.getNombre();
@@ -27,6 +30,7 @@ public class ProductoResponse {
         this.stock = producto.getStock();
         this.marca = producto.getMarca();
         this.categoria = producto.getCategoria();
+        this.promocion = promocion;
     }
 
     public Long getId() {
@@ -91,5 +95,13 @@ public class ProductoResponse {
 
     public Integer getStock() {
         return stock;
+    }
+
+    public Promocion getPromocion() {
+        return promocion;
+    }
+
+    public void setPromocion(Promocion promocion) {
+        this.promocion = promocion;
     }
 }

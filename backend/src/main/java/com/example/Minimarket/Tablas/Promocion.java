@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 @Entity
 @Table(name = "promociones")
@@ -16,7 +16,7 @@ public class Promocion {
 
     @ManyToOne
     @JoinColumn(name = "producto_id")
-    @JsonIgnore
+
     private Producto producto;
 
     private String nombre;

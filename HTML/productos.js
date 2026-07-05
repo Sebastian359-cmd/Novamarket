@@ -42,7 +42,7 @@ function aplicarFiltros() {
 
   const categoriasSeleccionadas = [
     ...document.querySelectorAll(".categoria:checked"),
-  ].map((cb) => cb.parentElement.textContent.trim().toLowerCase());
+  ].map((cb) => cb.dataset.categoria);
 
   const marcasSeleccionadas = [
     ...document.querySelectorAll(".marca:checked"),
@@ -61,9 +61,9 @@ function aplicarFiltros() {
       categoriaProducto.includes(texto);
 
     const coincideCategoria =
-      categoriasSeleccionadas.length === 0 ||
-      categoriasSeleccionadas.includes("todos los productos") ||
-      categoriasSeleccionadas.includes(categoriaProducto);
+    categoriasSeleccionadas.length === 0 ||
+    categoriasSeleccionadas.includes("todos") ||
+    categoriasSeleccionadas.includes(categoriaProducto);
 
     const coincideMarca =
       marcasSeleccionadas.length === 0 ||
@@ -76,121 +76,79 @@ function aplicarFiltros() {
 }
 
 async function cargarProductos() {
-    console.log("Inicio: La tienda está cargando...");
-    
-    try {
-        const respuesta = await fetch("http://localhost:8080/api/productos");
-        
-        const productos = await respuesta.json();
-        
-        renderProductos(productos); 
+  try {
+    const respuesta = await fetch("http://localhost:8080/api/productos");
 
-    } catch (error) {
-        console.error("Error crítico al cargar la tienda:", error);
-    }
+    productos = await respuesta.json();
+
+    generarCategorias();
+
+    generarMarcas();
+
+    renderProductos(productos);
+  } catch (error) {
+    console.error("Error crítico al cargar la tienda:", error);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", cargarProductos);
 
-function generarMarcas() {
-  const contenedor = document.getElementById("contenedorMarcas");
-
-  if (!contenedor) return;
-
-  const marcasUnicas = [
-    ...new Set(productos.filter((p) => p.marca).map((p) => p.marca.nombre)),
-  ];
-
-  contenedor.innerHTML = "";
-
-  marcasUnicas.forEach((marca) => {
-    contenedor.innerHTML += `
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    class="marca"
-                    data-marca="${marca.toLowerCase()}"
-                >
-
-                ${marca}
-
-            </label>
-
-        `;
-  });
-
-  document.querySelectorAll(".marca").forEach((checkbox) => {
-    checkbox.addEventListener("change", function () {
-      document.querySelectorAll(".marca").forEach((cb) => {
-        if (cb !== this) {
-          cb.checked = false;
-        }
-      });
-
-      aplicarFiltros();
-    });
-  });
-}
-
 function renderProductos(lista) {
   const container = document.getElementById("productosContainer");
-  
+
   if (!container) {
     console.error("ERROR: No encontré el elemento con ID 'productosContainer'");
     return;
   }
 
-  container.innerHTML = ""; // Limpiar antes de dibujar
+  container.innerHTML = "";
 
   if (!lista || lista.length === 0) {
     container.innerHTML = `<div style="text-align:center; padding:40px; color:gray;">No se encontraron productos.</div>`;
     return;
   }
 
+  if (typeof cantidades === "undefined") window.cantidades = {};
+
   lista.forEach((p) => {
     try {
-      // 1. Validar que p no sea null
       if (!p) return;
 
-      // 2. Preparar variables básicas
+      // 1. Lógica de Promociones (fuera del card HTML)
       let etiquetaPromoHTML = "";
-      const imagen = p.imageUrl || "../img/default.png";
-      
-      // Inicializar cantidad si no existe
-      if (typeof cantidades === 'undefined') cantidades = {};
-      if (!cantidades[p.id]) cantidades[p.id] = 1;
-
-      // 3. Lógica de Promociones (Asegurando que p.promocion exista)
       if (p.promocion) {
-        if (p.promocion.tipo === "PORCENTAJE") {
-          etiquetaPromoHTML = `<span class="tag-promo porcentaje">-${p.promocion.valor}%</span>`;
-        } else if (p.promocion.tipo === "MONTO") {
-          etiquetaPromoHTML = `<span class="tag-promo descuento">S/ -${p.promocion.valor}</span>`;
-        } else if (p.promocion.tipo === "2X1") {
-          etiquetaPromoHTML = `<span class="tag-promo combo-2x1">2x1</span>`;
+        switch (p.promocion.tipo) {
+          case "PORCENTAJE": etiquetaPromoHTML = `<span class="tag-promo porcentaje">-${p.promocion.valor}%</span>`; break;
+          case "MONTO": etiquetaPromoHTML = `<span class="tag-promo descuento">S/ -${p.promocion.valor}</span>`; break;
+          case "DOSXUNO": etiquetaPromoHTML = `<span class="tag-promo combo-2x1">2x1</span>`; break;
         }
-      } else {
-        etiquetaPromoHTML = `<span class="tag-esquina">${p.categoria ? p.categoria.nombre : "General"}</span>`;
       }
 
-      // 4. Calcular precio HTML (Simplificado para evitar errores)
-      const precioMostrado = (p.precioFinal && p.precioFinal < p.precio) ? p.precioFinal.toFixed(2) : p.precio.toFixed(2);
+      // 2. Precios
       const esPromo = p.precioFinal && p.precioFinal < p.precio;
+      const precioMostrado = esPromo ? p.precioFinal.toFixed(2) : p.precio.toFixed(2);
       
-      let precioHTML = esPromo 
+      let precioHTML = esPromo
         ? `<p class="precio-antiguo">S/ ${p.precio.toFixed(2)}</p><p class="precio-promocion">S/ ${precioMostrado}</p>`
         : `<p class="precio">S/ ${p.precio.toFixed(2)}</p>`;
 
-      // 5. Construcción de la card
+      // Inicializar cantidad si no existe
+      if (!cantidades[p.id]) cantidades[p.id] = 1;
+
+      // 3. Crear el elemento
       const card = document.createElement("div");
       card.classList.add("producto-card");
+      
+      // NOTA: Usar comillas simples para nombres puede causar errores si el nombre las incluye
+      // Se recomienda escapar nombres si es posible.
       card.innerHTML = `
-        ${etiquetaPromoHTML}
-        <div class="card-imagen"><img src="${imagen}" alt="${p.nombre}"></div>
+        <div class="etiquetas-card">
+            <span class="tag-esquina">${p.categoria?.nombre || "General"}</span>
+            ${etiquetaPromoHTML}
+        </div>
+        <div class="card-imagen"><img src="${p.imageUrl || '../img/default.png'}" alt="${p.nombre}"></div>
         <div class="card-info">
-            <div class="card-tags"><span class="tag-marca">${p.marca ? p.marca.nombre : "Sin marca"}</span></div>
+            <div class="card-tags"><span class="tag-marca">${p.marca?.nombre || "Sin marca"}</span></div>
             <h3>${p.nombre}</h3>
             <div class="card-bottom">
                 <div class="info-extra">${precioHTML}<p class="stock"> Stock: ${p.stock} </p></div>
@@ -210,7 +168,6 @@ function renderProductos(lista) {
 
       card.addEventListener("click", () => verDetalle(p));
       container.appendChild(card);
-
     } catch (e) {
       console.error("Error dibujando producto ID " + p.id, e);
     }
@@ -288,6 +245,104 @@ function verDetalle(p) {
   const modalElement = document.getElementById("productModal");
   const myModal = new bootstrap.Modal(modalElement);
   myModal.show();
+}
+
+function generarCategorias() {
+  const contenedor = document.getElementById("contenedorCategorias");
+
+  if (!contenedor) return;
+
+  const categoriasUnicas = [
+    ...new Set(productos.map((p) => p.categoria?.nombre).filter(Boolean)),
+  ];
+
+  contenedor.innerHTML = `
+        <label>
+            <input
+                type="checkbox"
+                class="categoria"
+                data-categoria="todos">
+            Todos los productos
+        </label>
+    `;
+
+  categoriasUnicas.forEach((categoria) => {
+    contenedor.innerHTML += `
+            <label>
+
+                <input
+                    type="checkbox"
+                    class="categoria"
+                    data-categoria="${categoria.toLowerCase()}">
+
+                ${categoria}
+
+            </label>
+        `;
+  });
+
+  document.querySelectorAll(".categoria").forEach((cb) => {
+    cb.addEventListener("change", function () {
+      document.querySelectorAll(".categoria").forEach((x) => {
+        if (x !== this) x.checked = false;
+      });
+
+      aplicarFiltros();
+    });
+  });
+}
+
+function generarMarcas() {
+  const contenedor = document.getElementById("contenedorMarcas");
+
+  if (!contenedor) return;
+
+  const marcasUnicas = [
+    ...new Set(productos.filter((p) => p.marca).map((p) => p.marca.nombre)),
+  ];
+
+  contenedor.innerHTML = "";
+
+  contenedor.innerHTML += `
+        <label>
+
+            <input
+                type="checkbox"
+                class="marca"
+                data-marca="todas"
+                checked>
+
+            Todas
+
+        </label>
+    `;
+
+  marcasUnicas.forEach((marca) => {
+    contenedor.innerHTML += `
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    class="marca"
+                    data-marca="${marca.toLowerCase()}">
+
+                ${marca}
+
+            </label>
+
+        `;
+  });
+
+  document.querySelectorAll(".marca").forEach((cb) => {
+    cb.addEventListener("change", function () {
+      document.querySelectorAll(".marca").forEach((c) => {
+        if (c !== this) c.checked = false;
+      });
+
+      aplicarFiltros();
+    });
+  });
 }
 
 function cambiarCantidad(valor, idProducto = null) {
@@ -374,41 +429,32 @@ async function agregarAlCarrito(idProducto, cantidad = 1) {
       confirmButtonColor: "#dc3545",
     });
   }
-  
 }
 
 async function actualizarContador() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-    const usuario = JSON.parse(localStorage.getItem("usuario"));
+  if (!usuario) return;
 
-    if (!usuario) return;
+  try {
+    const respuesta = await fetch(
+      `http://localhost:8080/api/carrito/${usuario.id}`,
+    );
 
-    try {
-
-        const respuesta = await fetch(`http://localhost:8080/api/carrito/${usuario.id}`);
-
-        if (!respuesta.ok) {
-            throw new Error("No se pudo obtener el contador del carrito");
-        }
-
-        const carrito = await respuesta.json();
-
-        console.log("Carrito:", carrito);
-
-        const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
-
-        console.log("Total:", totalItems);
-
-        const contador = document.getElementById("contador-carrito");
-
-        console.log("Elemento:", contador);
-
-        contador.textContent = totalItems;
-
-    } catch (e) {
-        console.error(e);
+    if (!respuesta.ok) {
+      throw new Error("No se pudo obtener el contador del carrito");
     }
 
+    const carrito = await respuesta.json();
+
+    const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+
+    const contador = document.getElementById("contador-carrito");
+
+    contador.textContent = totalItems;
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", actualizarContador);

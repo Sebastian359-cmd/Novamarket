@@ -74,7 +74,6 @@ async function mostrarPromociones() {
     `;
 
     promociones.forEach((promo) => {
-
     if (!promo.producto) {
         console.log("Esta promoción no tiene producto:", promo);
     }
@@ -97,12 +96,34 @@ async function mostrarPromociones() {
         ? `<span class="badge badge-activo">Activa</span>`
         : `<span class="badge badge-inactivo">Inactiva</span>`;
 
+        let tipoBadge = "";
+
+switch (promo.tipo) {
+  case "PORCENTAJE":
+    tipoBadge = `<span class="badge bg-success">% Descuento</span>`;
+    break;
+
+  case "MONTO":
+    tipoBadge = `<span class="badge bg-primary">S/ Descuento</span>`;
+    break;
+
+  case "DOSXUNO":
+    tipoBadge = `<span class="badge bg-warning text-dark">2x1</span>`;
+    break;
+}
       html += `
             <tr>
               <td><strong>#${promo.id}</strong></td>
               <td>${promo.nombre}</td>
-              <td>${promo.producto.nombre}</td>
-              <td><span class="tipo-promo-tag">${promo.tipo}</span></td>
+              <td>
+                  ${promo.producto.nombre}
+                  ${
+                    promo.tipo === "DOSXUNO"
+                      ? `<span class="badge bg-danger ms-2">2x1</span>`
+                      : ""
+                  }
+              </td>
+              <td>${tipoBadge}</td>
               <td><strong>${valorMostrar}</strong></td>
               <td>${badgeEstado}</td>
               <td>
@@ -121,10 +142,8 @@ async function mostrarPromociones() {
     </div>
     `;
 
-    // 1. Inyectamos el HTML en el panel
     document.getElementById("contenido").innerHTML = html;
 
-    // 🌟 2. ESCUCHADOR ACTIVO: Activamos la regla del formulario justo ahora que existe en el DOM
     const selectTipo = document.getElementById("promoTipo");
     const inputValor = document.getElementById("promoValor");
 

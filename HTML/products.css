@@ -107,7 +107,13 @@ nav a:hover {
 .filtro-grupo{
     margin-bottom:30px;
 }
-
+.contenedor-categorias{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    overflow-y:auto;
+    max-height:300px;
+}
 .filtro-grupo h4{
     margin-bottom:15px;
 }
@@ -647,6 +653,45 @@ nav a:hover {
   color: white;
   text-transform: uppercase;
   z-index: 2;
+}
+.producto-card{
+    position: relative;
+}
+
+.etiquetas-card{
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    z-index: 10;
+}
+.tag-esquina{
+    position:relative;
+    top:10px;
+    left:10px;
+}
+
+.tag-promo{
+    position:relative;
+    top:10px;
+    left:10px;
+}
+
+.tag-promo.porcentaje{
+    background: #dc3545;
+}
+
+.tag-promo.descuento{
+    background: #0d6efd;
+}
+
+.tag-promo.combo-2x1{
+    background: #ff9800;
 }
 
 /* Color específico para el 2x1 */
