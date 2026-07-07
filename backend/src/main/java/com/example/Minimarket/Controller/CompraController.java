@@ -46,7 +46,6 @@ public class CompraController {
 
         @PostMapping("/finalizar")
         public Compra finalizarCompra(@RequestBody CompraRequest request) {
-
                 Usuario usuario = usuarioRepository.findById(request.getUsuarioId()).get();
 
                 List<Carrito> carrito = carritoRepository.findByUsuario_IdOrderByIdAsc(usuario.getId());
@@ -63,36 +62,37 @@ public class CompraController {
 
                 for (Carrito item : carrito) {
                         Producto producto = item.getProducto();
-                        double precioFinal = producto.getPrecio();
+
                         Promocion promo = promocionesMap.get(producto.getId());
+                        if (promo != null) {
+                                System.out.println("Producto: " + producto.getNombre());
 
-                        switch (promo.getTipo()) {
+                                switch (promo.getTipo()) {
 
-                                case "PORCENTAJE":
-                                        totalProductos += (producto.getPrecio() -
-                                                        producto.getPrecio() * promo.getValor() / 100)
-                                                        * item.getCantidad();
-                                        break;
+                                        case "PORCENTAJE":
+                                                totalProductos += (producto.getPrecio()
+                                                                - producto.getPrecio() * promo.getValor() / 100)
+                                                                * item.getCantidad();
+                                                break;
 
-                                case "MONTO":
-                                        totalProductos += (producto.getPrecio() - promo.getValor())
-                                                        * item.getCantidad();
-                                        break;
+                                        case "MONTO":
+                                                totalProductos += (producto.getPrecio() - promo.getValor())
+                                                                * item.getCantidad();
+                                                break;
 
-                                case "DOSXUNO":
-                                        int pagados = (item.getCantidad() / 2)
-                                                        + (item.getCantidad() % 2);
+                                        case "DOSXUNO":
+                                                int pagados = (item.getCantidad() / 2)
+                                                                + (item.getCantidad() % 2);
 
-                                        totalProductos += pagados * producto.getPrecio();
-                                        break;
+                                                totalProductos += pagados * producto.getPrecio();
+                                                break;
+                                }
 
-                                default:
-                                        totalProductos += producto.getPrecio() * item.getCantidad();
+                        } else {
+
+                                totalProductos += producto.getPrecio() * item.getCantidad();
+
                         }
-
-                        item.getProducto().setPrecio(precioFinal);
-
-                        totalProductos += precioFinal * item.getCantidad();
                 }
 
                 Pedido pedido = new PedidoBase(totalProductos);
@@ -117,8 +117,7 @@ public class CompraController {
                 Compra compra = new Compra();
                 compra.setUsuario(usuario);
                 compra.setTotal(totalFinal);
-                compra.setEstado(1); // PAGADO
-
+                compra.setEstado(1);
                 compra = compraRepository.save(compra);
 
                 for (Carrito item : carrito) {
@@ -127,7 +126,6 @@ public class CompraController {
                         detalle.setProducto(item.getProducto());
                         detalle.setCantidad(item.getCantidad());
 
-                        // Ahora sí guarda el precio rebajado real en el historial de la compra
                         detalle.setPrecio_unitario(item.getProducto().getPrecio());
 
                         detalleCompraRepository.save(detalle);
