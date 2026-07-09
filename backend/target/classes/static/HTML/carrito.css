@@ -273,14 +273,6 @@ nav a:hover {
 }
 
 
-
-.cerrar {
-  position: absolute;
-  margin-left: 300px;
-  cursor: pointer;
-  font-size: 22px;
-}
-
 #mensaje {
   min-height: 20px;
   margin-top: 8px;

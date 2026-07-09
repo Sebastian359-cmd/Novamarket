@@ -51,7 +51,6 @@ async function cargarPedidos() {
 
                 default:
                     estado = "Desconocido";
-                    claseEstado = "";
             }
 
             const productos = compra.detalles.map(detalle => `
