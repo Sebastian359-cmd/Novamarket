@@ -54,8 +54,7 @@ public class CompraController {
                 List<Carrito> carrito = carritoRepository.findByUsuario_IdOrderByIdAsc(usuario.getId());
 
                 double totalProductos = 0;
-                List<Promocion> promociones = promocionRepository.findByActivaTrue();
-
+                List<Promocion> promociones = promocionRepository.findActivasConProducto();
                 Map<Long, Promocion> promocionesMap = promociones.stream()
                                 .filter(p -> p.getProducto() != null)
                                 .collect(Collectors.toMap(

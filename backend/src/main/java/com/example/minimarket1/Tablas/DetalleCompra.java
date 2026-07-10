@@ -22,7 +22,8 @@ public class DetalleCompra {
 
     private Double precio_unitario;
 
-    public DetalleCompra() {
+    public DetalleCompra() { 
+        //#region
     }
 
     public Long getId() {

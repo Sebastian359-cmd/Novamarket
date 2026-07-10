@@ -31,8 +31,12 @@ public class ProductoController {
 
     @GetMapping("/api/productos")
     public List<ProductoResponse> obtenerTodosLosProductos() {
+
+        long inicio = System.currentTimeMillis();
+
         List<Producto> productos = productoRepository.findAllWithMarcaAndCategoria();
-        List<Promocion> promociones = promocionRepository.findByActivaTrue();
+
+        List<Promocion> promociones = promocionRepository.findActivasConProducto();
 
         Map<Long, Promocion> promocionesMap = promociones.stream()
                 .filter(p -> p.getProducto() != null)
@@ -41,7 +45,7 @@ public class ProductoController {
                         p -> p,
                         (promo1, promo2) -> promo1));
 
-        return productos.stream()
+        List<ProductoResponse> resultado = productos.stream()
                 .map(producto -> {
                     Double precioFinal = producto.getPrecio();
                     Promocion promo = promocionesMap.get(producto.getId());
@@ -49,22 +53,30 @@ public class ProductoController {
                     if (promo != null) {
                         switch (promo.getTipo()) {
                             case "PORCENTAJE":
-                                precioFinal = producto.getPrecio() - (producto.getPrecio() * promo.getValor() / 100);
+                                precioFinal = producto.getPrecio()
+                                        - (producto.getPrecio() * promo.getValor() / 100);
                                 break;
+
                             case "MONTO":
                                 precioFinal = producto.getPrecio() - promo.getValor();
                                 break;
+
                             case "DOSXUNO":
                                 precioFinal = producto.getPrecio();
                                 break;
-                            default:
-                                precioFinal = producto.getPrecio();
                         }
                     }
 
                     return new ProductoResponse(producto, precioFinal, promo);
                 })
-                .collect(Collectors.toList());
+                .toList();
+
+        System.out.println(
+                "Tiempo backend productos: "
+                        + (System.currentTimeMillis() - inicio)
+                        + " ms");
+
+        return resultado;
     }
 
     @PostMapping("/api/productos")
