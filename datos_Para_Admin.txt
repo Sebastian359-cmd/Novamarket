@@ -1,0 +1,3 @@
+Datos para ingresar como admin:
+correo: programador@gmail.com
+contraseña: 123456
